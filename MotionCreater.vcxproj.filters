@@ -52,6 +52,15 @@
     <Filter Include="shadow\h">
       <UniqueIdentifier>{32826aea-6a17-42fd-bc81-3c72bbe477a7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="actor">
+      <UniqueIdentifier>{b6e28c22-5eb9-45c5-8151-78bca9880bcb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="actor\cpp">
+      <UniqueIdentifier>{cd23ac49-93c3-425b-8777-314cc71b2b18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="actor\h">
+      <UniqueIdentifier>{d3680440-7c00-4fa8-91ad-81243227d3c7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="camera.cpp">
@@ -137,6 +146,9 @@
     </ClCompile>
     <ClCompile Include="polygonField.cpp">
       <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="actor.cpp">
+      <Filter>actor\cpp</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -226,6 +238,9 @@
     </ClInclude>
     <ClInclude Include="polygonField.h">
       <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="actor.h">
+      <Filter>actor\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

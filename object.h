@@ -28,26 +28,9 @@ public:
 	typedef enum
 	{
 		TYPE_NONE = 0,		// 初期化
-		TYPE_STAGEMANAGER,	// ステージ管理
-		TYPE_MONKYBAR,		// 雲梯
-		TYPE_MONKYBAREVENT,	// 雲梯一括管理
-		TYPE_PENDULUM,		// 振り子
-		TYPE_WALLRUN,		// 走れる壁
-		TYPE_PLAYER,		// プレイヤー
-		TYPE_ACTION,		// アクション
+		TYPE_ACTOR,			// モーション対象
 		TYPE_FIELD,			// 地面
-		TYPE_BLOCK,			// ブロック
-		TYPE_FACTORY,		// 工場
-		TYPE_SHUTTER,		// シャッター
-		TYPE_WALL,			// 壁
-		TYPE_ITEM,			// アイテム
-		TYPE_DEADZONE,		// デッドゾーン
-		TYPE_GOAL,			// ゴール
-		TYPE_TIMER,			// タイマー
-		TYPE_PAUSE,			// ポーズ
 		TYPE_SHADOW,		// 影
-		TYPE_EFFECT,		// エフェクト
-		TYPE_PARTICLE,		// パーティクル
 		TYPE_MAX
 	}TYPE;
 
