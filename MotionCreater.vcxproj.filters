@@ -13,5 +13,219 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="main">
+      <UniqueIdentifier>{dfa80e36-cd6e-470d-a392-4d8906e5faad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="main\cpp">
+      <UniqueIdentifier>{7fbadee4-dfc6-45a4-93fb-f0299bde42bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="main\h">
+      <UniqueIdentifier>{03053ada-a919-4605-9515-8dfb71269a76}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object">
+      <UniqueIdentifier>{32ecb0a6-897f-4de5-9bc3-63479ee44950}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object\inheritance">
+      <UniqueIdentifier>{964702e1-1a3b-41da-ab49-292e0c79ce61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object\no inheritance">
+      <UniqueIdentifier>{6e3fdf21-7c0c-482e-a84e-a9874ae3bf6c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object\inheritance\cpp">
+      <UniqueIdentifier>{f7da111d-df03-4072-903b-df9ab8ae9b00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object\inheritance\h">
+      <UniqueIdentifier>{4b0e3d18-ac06-4a29-8652-6828078347cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object\no inheritance\cpp">
+      <UniqueIdentifier>{0242c09a-8335-4b2f-a906-4c3245749236}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="object\no inheritance\h">
+      <UniqueIdentifier>{7ba27c3b-226a-4d98-b0d3-809f7aabb2cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shadow">
+      <UniqueIdentifier>{ca6ada6e-61e7-492a-a02e-86985e6a062c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shadow\cpp">
+      <UniqueIdentifier>{a686dbae-1179-44bb-89a0-f7aa6b30c492}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shadow\h">
+      <UniqueIdentifier>{32826aea-6a17-42fd-bc81-3c72bbe477a7}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="camera.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="debugproc.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="input.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="light.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="loadscripts.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="manager.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="renderer.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="fileX.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="texture.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="model.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="modelX.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="motion.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="object.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="object2D.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="object2DAnim.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="object3D.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="objectBillboard.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="objectBillboardAnim.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="objectField.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="objectWall.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="objectX.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="shadowST.cpp">
+      <Filter>shadow\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="number2D.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="number3D.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="polygon2D.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="polygon3D.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="polygonField.cpp">
+      <Filter>object\no inheritance\cpp</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="camera.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="color.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="debugproc.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="input.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="light.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="loadscripts.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="main.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="manager.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="renderer.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="fileX.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="texture.h">
+      <Filter>main\h</Filter>
+    </ClInclude>
+    <ClInclude Include="model.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="modelX.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="object.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="object2D.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="object2DAnim.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="object3D.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="motion.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="objectBillboard.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="objectBillboardAnim.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="objectField.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="objectWall.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="objectX.h">
+      <Filter>object\inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="shadowST.h">
+      <Filter>shadow\h</Filter>
+    </ClInclude>
+    <ClInclude Include="number2D.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="number3D.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="polygon2D.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="polygon3D.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="polygonField.h">
+      <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

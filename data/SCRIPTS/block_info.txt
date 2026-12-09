@@ -1,0 +1,18 @@
+#===========================================
+# ブロックモデル読み込み処理
+# Author : Kajino Hiyori
+#===========================================
+#==================
+# ブロック情報
+#==================
+BLOCKINFO
+	NUMBLOCK = 8	# ブロックの種類
+	MODELNAME = data/MODEL/block/block000.x	# [00]HEIGHT = 0400[通常]
+	MODELNAME = data/MODEL/block/block001.x	# [01]HEIGHT = 0800[通常]
+	MODELNAME = data/MODEL/block/block002.x	# [02]HEIGHT = 1200[通常]
+	MODELNAME = data/MODEL/block/block003.x	# [03]HEIGHT = 1600[通常]
+	MODELNAME = data/MODEL/block/block004.x	# [04]HEIGHT = 0400[左に強制移動]
+	MODELNAME = data/MODEL/block/block005.x	# [05]HEIGHT = 0400[右に強制移動]
+	MODELNAME = data/MODEL/block/block006.x	# [06]HEIGHT = 0400[バウンド]
+	MODELNAME = data/MODEL/block/block007.x	# [07]HEIGHT = 1000[落下]
+END_BLOCKINFO

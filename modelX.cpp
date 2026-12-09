@@ -1,0 +1,312 @@
+//========================================================
+// 
+// オブジェクトX処理[modelX.cpp]
+// Author : Kajino Hiyori 
+//
+//========================================================
+//=============================
+// インクルードファイル
+//=============================
+#include "main.h"
+#include "modelX.h"
+#include "camera.h"
+#include "input.h"
+#include "color.h"
+#include "debugproc.h"
+#include "renderer.h"
+#include "manager.h"
+#include "texture.h"
+#include "fileX.h"
+
+//=============================
+// マクロ定義
+//=============================
+#define MOVE			(0.1f)				// 移動量
+#define JUMP			(20.0f)				// ジャンプ
+#define ROTATE			(0.05f)				// 回転量
+#define SHOT			(-10.0f)			// 発射位置
+#define SHADOW			(10.0f)				// 影の大きさ
+#define CORRECTION_ROT	(0.2f)				// 回転の減衰係数
+#define RIGHT			(D3DX_PI / 2)					// 右を向く
+#define LEFT			(-(D3DX_PI / 2))				// 左を向く
+#define BACK			(D3DX_PI)						// 後ろを向く
+#define FRONT			(0.0f)							// 正面を向く
+#define RIGHT_BACK		(D3DX_PI / 4 + D3DX_PI / 2)		// 右後ろ
+#define RIGHT_FRONT		(D3DX_PI / 4)					// 右手前
+#define LEFT_BACK		(-(D3DX_PI / 4 + D3DX_PI / 2))	// 左後ろ
+#define LEFT_FRONT		(-(D3DX_PI / 4))				// 左手前
+#define LENGTH			(191.0f)		// フィールドの範囲
+#define WING			(8.0f)			// 飛行機の羽根の幅
+#define HIGHT			(2.0f)			// 飛行機の羽根の高さ
+#define DEPTH			(2.0f)			// 飛行機の羽根の末端
+#define SIZE			(3.0f)			// エフェクトのサイズ
+#define LIFE			(20)			// エフェクトの寿命
+#define POS				(D3DXVECTOR3(-100.0f, 5.0f, 0.0f))				// プレイヤーの位置
+#define NORMAL			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))					// 基本の法線
+#define VTX_MIN			(D3DXVECTOR3(10000.0f, 10000.0f, 10000.0f))		// プレイヤーの大きさの初期化値(最小)
+#define VTX_MAX			(D3DXVECTOR3(-10000.0f, -10000.0f, -10000.0f))	// プレイヤーの大きさの初期化値(最大)
+#define NORMAL_FIELD	(D3DXVECTOR3(0.0f, 1.0f, 0.0f))	// 平面情報
+
+//=============================
+// 静的メンバ変数宣言
+//=============================
+int CModelX::m_nNumAll = 0;	// 総数のクリア
+
+//=============================
+// コンストラクタ
+//=============================
+CModelX::CModelX()
+{
+	m_colType = COLORTYPE_DEFAULT;
+	m_pos = INIT_D3DVEC3;		// モデルの位置
+	m_rot = INIT_D3DVEC3;		// モデルの向き
+	m_col = COLOR_WHITE;		// モデルの色
+	m_vtxMin = INIT_D3DVEC3;	// モデルの大きさ(最小)
+	m_vtxMax = INIT_D3DVEC3;	// モデルの大きさ(最大)
+	m_nIdx = -1;		// Xファイルインデックス
+	m_bScale = false;			// 拡大管理
+	m_scl = D3DXVECTOR3(1.0f, 1.0f, 1.0f);	// 拡大率
+	m_nNumAll++;
+}
+
+//=============================
+// デストラクタ
+//=============================
+CModelX::~CModelX()
+{
+
+}
+
+//=============================
+// オブジェクトX生成処理
+//=============================
+CModelX* CModelX::Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName, bool bScale, D3DXVECTOR3 scl)
+{
+	CModelX* pModelX = NULL;	// オブジェクトへのポインタを用意
+	if (pModelX == NULL)
+	{ // NULLが設定できている場合
+		pModelX = new CModelX;
+		if (pModelX != NULL)
+		{ // インスタンス生成に成功した場合
+			// 初期化処理
+			pModelX->Init(pos, rot, pFileName, bScale, scl);
+			// 位置設定
+			pModelX->SetPosition(pos);
+			return pModelX;
+		}
+	}
+	// インスタンス生成に失敗
+	return NULL;
+}
+
+//=============================
+// 初期化処理
+//=============================
+HRESULT CModelX::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName, bool bScale, D3DXVECTOR3 scl)
+{
+	// デバイスの取得
+	CRenderer* pRenderer = CManager::GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+
+	// 初期化
+	m_pos = pos;
+	m_rot = rot;
+	m_scl = scl;
+	if (m_scl.x == 1.0f && m_scl.y == 1.0f && m_scl.z == 1.0f)
+	{
+		m_bScale = false;
+	}
+	else
+	{
+		m_bScale = true;
+	}
+
+	CFileX* pFileX = CManager::GetFileX();
+	m_nIdx = pFileX->Register(pFileName);	// モデル情報登録
+	if (m_nIdx == -1) return E_FAIL;
+	m_vtxMin = pFileX->GetVtxMin(m_nIdx);
+	m_vtxMax = pFileX->GetVtxMax(m_nIdx);
+
+	return S_OK;
+}
+
+//=============================
+// 終了処理
+//=============================
+void CModelX::Uninit(void)
+{
+	m_nNumAll--;
+}
+
+//=============================
+// 更新処理
+//=============================
+void CModelX::Update(void)
+{
+}
+
+//=============================
+// 描画処理
+//=============================
+void CModelX::Draw(void)
+{
+	if (m_nIdx == -1)return;
+
+	// デバイスの取得
+	CRenderer* pRenderer = CManager::GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+
+	D3DXMATRIX mtxScale, mtxRot, mtxTrans;	// 計算用マトリックス
+	D3DMATERIAL9 matDef;	// 現在のマテリアルを保存
+	D3DXMATERIAL* pMat;		// マテリアルデータへのポインタ
+
+	// ワールドマトリックスの初期化(デフォルトの値にする)
+	D3DXMatrixIdentity(&m_mtxWorld);
+
+	if (m_bScale == true)
+	{
+		// モデルの法線を正規化
+		pDevice->SetRenderState(D3DRS_NORMALIZENORMALS, TRUE);
+
+		// 拡大率を変更
+		D3DXMatrixScaling(&mtxScale, m_scl.x, m_scl.y, m_scl.z);
+		D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxScale);
+	}
+
+	// 向きを反映
+	D3DXMatrixRotationYawPitchRoll(&mtxRot, m_rot.y, m_rot.x, m_rot.z);
+	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxRot);
+
+	// 位置を反映
+	D3DXMatrixTranslation(&mtxTrans, m_pos.x, m_pos.y, m_pos.z);
+	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxTrans);
+
+	// ワールドマトリックスの設定
+	pDevice->SetTransform(D3DTS_WORLD, &m_mtxWorld);
+
+	// 現在のマテリアルを取得
+	pDevice->GetMaterial(&matDef);
+
+	CFileX* pFileX = CManager::GetFileX();
+
+	// マテリアルデータへのポインタを取得
+	pMat = (D3DXMATERIAL*)pFileX->GetBuffMat(m_nIdx)->GetBufferPointer();
+
+	// テクスチャの設定
+	CTexture* pTexture = CManager::GetTexture();
+
+	// マテリアルごとに描画
+	for (int nCntMat = 0; nCntMat < (int)pFileX->GetNumMat(m_nIdx); nCntMat++)
+	{
+		// マテリアルの取得
+		pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
+
+		// マテリアルの色を保存
+		float fRed = pMat[nCntMat].MatD3D.Diffuse.r;
+		float fGreen = pMat[nCntMat].MatD3D.Diffuse.g;
+		float fBlue = pMat[nCntMat].MatD3D.Diffuse.b;
+		float fAlpha = pMat[nCntMat].MatD3D.Diffuse.a;
+
+		if (m_colType == COLORTYPE_CHANGE)
+		{
+			pMat[nCntMat].MatD3D.Diffuse.r = m_col.r;
+			pMat[nCntMat].MatD3D.Diffuse.g = m_col.g;
+			pMat[nCntMat].MatD3D.Diffuse.b = m_col.b;
+		}
+		else if (m_colType == COLORTYPE_ALPHA)
+		{
+			pMat[nCntMat].MatD3D.Diffuse.a = m_col.a;
+		}
+
+		// マテリアルの設定
+		pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
+
+		// テクスチャの設定
+		pDevice->SetTexture(0, pTexture->GetAddress(pFileX->GetIdxTexture(m_nIdx, nCntMat)));
+
+		// モデルの描画
+		pFileX->GetMesh(m_nIdx)->DrawSubset(nCntMat);
+
+		// 元のマテリアルの色に戻す
+		pMat[nCntMat].MatD3D.Diffuse.r = fRed;
+		pMat[nCntMat].MatD3D.Diffuse.g = fGreen;
+		pMat[nCntMat].MatD3D.Diffuse.b = fBlue;
+		pMat[nCntMat].MatD3D.Diffuse.a = fAlpha;
+	}
+
+	// 保存していたマテリアルに戻す
+	pDevice->SetMaterial(&matDef);
+
+	if (m_bScale == true)
+	{ // モデルの法線を正規化
+		pDevice->SetRenderState(D3DRS_NORMALIZENORMALS, FALSE);
+	}
+}
+
+//=============================
+// 描画処理
+//=============================
+void CModelX::Draw(D3DXMATRIX mtx)
+{
+	if (m_nIdx == -1)return;
+
+	// デバイスの取得
+	CRenderer* pRenderer = CManager::GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+	D3DMATERIAL9 matDef;	// 現在のマテリアルを保存
+	D3DXMATERIAL* pMat;		// マテリアルデータへのポインタ
+	// テクスチャの設定
+	CTexture* pTexture = CManager::GetTexture();
+	
+	// ワールドマトリックスの設定
+	pDevice->SetTransform(D3DTS_WORLD, &mtx);
+
+	// 現在のマテリアルを取得
+	pDevice->GetMaterial(&matDef);
+	CFileX* pFileX = CManager::GetFileX();
+
+	// マテリアルデータへのポインタを取得
+	pMat = (D3DXMATERIAL*)pFileX->GetBuffMat(m_nIdx)->GetBufferPointer();
+
+	// マテリアルごとに描画
+	for (int nCntMat = 0; nCntMat < (int)pFileX->GetNumMat(m_nIdx); nCntMat++)
+	{
+		// マテリアルの取得
+		pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
+
+		// マテリアルの色を保存
+		float fRed = pMat[nCntMat].MatD3D.Diffuse.r;
+		float fGreen = pMat[nCntMat].MatD3D.Diffuse.g;
+		float fBlue = pMat[nCntMat].MatD3D.Diffuse.b;
+		float fAlpha = pMat[nCntMat].MatD3D.Diffuse.a;
+
+		if (m_colType == COLORTYPE_CHANGE)
+		{
+			pMat[nCntMat].MatD3D.Diffuse.r = m_col.r;
+			pMat[nCntMat].MatD3D.Diffuse.g = m_col.g;
+			pMat[nCntMat].MatD3D.Diffuse.b = m_col.b;
+		}
+		else if (m_colType == COLORTYPE_ALPHA)
+		{
+			pMat[nCntMat].MatD3D.Diffuse.a = m_col.a;
+		}
+
+		// マテリアルの設定
+		pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
+
+		// テクスチャの設定
+		pDevice->SetTexture(0, pTexture->GetAddress(pFileX->GetIdxTexture(m_nIdx, nCntMat)));
+
+		// モデルの描画
+		pFileX->GetMesh(m_nIdx)->DrawSubset(nCntMat);
+
+		// 元のマテリアルの色に戻す
+		pMat[nCntMat].MatD3D.Diffuse.r = fRed;
+		pMat[nCntMat].MatD3D.Diffuse.g = fGreen;
+		pMat[nCntMat].MatD3D.Diffuse.b = fBlue;
+		pMat[nCntMat].MatD3D.Diffuse.a = fAlpha;
+	}
+
+	// 保存していたマテリアルに戻す
+	pDevice->SetMaterial(&matDef);
+}
