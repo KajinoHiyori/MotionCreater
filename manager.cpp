@@ -17,26 +17,29 @@
 #include "texture.h"
 #include "fileX.h"
 #include "shadowST.h"
+#include "actor.h"
 
 //=============================
 // 静的メンバ変数宣言
 //=============================
-CRenderer* CManager::m_pRenderer = NULL;				// レンダラーへのポインタ
-CInputKeyboard* CManager::m_pKeyboard = NULL;			// キーボード入力へのポインタ
-CInputMouse* CManager::m_pMouse = NULL;					// マウス入力へのポインタ
-CInputJoypad* CManager::m_pJoypad = NULL;				// ジョイパッド入力へのポインタ
-CTexture* CManager::m_pTexture = NULL;					// テクスチャへのポインタ
-CFileX* CManager::m_pFileX = NULL;						// Xファイルへのポインタ
-CDebugProc* CManager::m_pDebugProc = NULL;				// デバッグ表示へのポインタ
-CCamera* CManager::m_pCamera = NULL;					// カメラへのポインタ
-CLight* CManager::m_pLight = NULL;						// ライトへのポインタ
-bool CManager::m_bPause = false;						// ポーズ状態管理[true : ポーズ中 / false : 通常]
-bool CManager::m_bOnline = true;						// オンライン状態管理
+CRenderer* CManager::m_pRenderer = NULL;		// レンダラーへのポインタ
+CInputKeyboard* CManager::m_pKeyboard = NULL;	// キーボード入力へのポインタ
+CInputMouse* CManager::m_pMouse = NULL;			// マウス入力へのポインタ
+CInputJoypad* CManager::m_pJoypad = NULL;		// ジョイパッド入力へのポインタ
+CTexture* CManager::m_pTexture = NULL;			// テクスチャへのポインタ
+CFileX* CManager::m_pFileX = NULL;				// Xファイルへのポインタ
+CDebugProc* CManager::m_pDebugProc = NULL;		// デバッグ表示へのポインタ
+CCamera* CManager::m_pCamera = NULL;			// カメラへのポインタ
+CLight* CManager::m_pLight = NULL;				// ライトへのポインタ
+CActor* CManager::m_pActor = NULL;				// アクタへのポインタ
+bool CManager::m_bPause = false;				// ポーズ状態管理[true : ポーズ中 / false : 通常]
+bool CManager::m_bOnline = true;				// オンライン状態管理
 
 //=============================
 // マクロ定義
 //=============================
 #define GAME_TIME		(60)	// ゲームの制限時間
+#define ACTORSET_PATH	("data\\SCRIPTS\\actor_setting.txt")	// アクタ設定情報
 
 //=============================
 // コンストラクタ
@@ -253,6 +256,20 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 	// デバッグ表示入力初期化処理
 	m_pDebugProc->Init();
 
+	// アクタ生成================================================
+	if (m_pActor == NULL)
+	{
+		m_pActor = CActor::Create(INIT_D3DVEC3, INIT_D3DVEC3);
+		if (m_pActor == NULL) return E_FAIL;
+		if (m_pActor->LoadActorSet(ACTORSET_PATH) == false)
+		{
+			return E_FAIL;
+		}
+	}
+	else
+	{
+		return E_FAIL;
+	}
 	return S_OK;
 }
 
@@ -263,6 +280,9 @@ void CManager::Uninit(void)
 {
 	// オブジェクトの終了処理
 	CObject::ReleaseAll();
+
+	// アクタへのポインタをクリア
+	m_pActor = NULL;
 
 	// ステンシルポリゴンの破棄
 	CShadowST::UninitPolygon();

@@ -1,37 +1,34 @@
-#==============================================================================
-#
-# 『モーションビューワ』スクリプトファイル [motion_sword.txt]
-# Author : AKIRA TANAKA
-#
-#==============================================================================
-SCRIPT			# この行は絶対消さないこと！
+#============================
+# MotionCreater
+# Author : Kajino Hiyori
+#============================
 
-#------------------------------------------------------------------------------
+#----------------------------
 # モデル数
-#------------------------------------------------------------------------------
+#----------------------------
 NUM_MODEL = 14
 
-#------------------------------------------------------------------------------
+#----------------------------
 # モデルファイル名
-#------------------------------------------------------------------------------
-MODEL_FILENAME = data/MODEL/player/player_00lowerback.x	# [00]
-MODEL_FILENAME = data/MODEL/player/player_01leftfoot.x		# [01]
-MODEL_FILENAME = data/MODEL/player/player_02leftfoot.x		# [02]
-MODEL_FILENAME = data/MODEL/player/player_03leftfoot.x		# [03]
-MODEL_FILENAME = data/MODEL/player/player_04rightfoot.x	# [04]
-MODEL_FILENAME = data/MODEL/player/player_05rightfoot.x	# [05]
-MODEL_FILENAME = data/MODEL/player/player_06rightfoot.x	# [06]
-MODEL_FILENAME = data/MODEL/player/player_07body.x			# [07]
-MODEL_FILENAME = data/MODEL/player/player_08head.x			# [08]
-MODEL_FILENAME = data/MODEL/player/player_09head.x			# [09]
-MODEL_FILENAME = data/MODEL/player/player_10leftarm.x		# [10]
-MODEL_FILENAME = data/MODEL/player/player_11leftarm.x		# [11]
-MODEL_FILENAME = data/MODEL/player/player_12rightarm.x		# [12]
-MODEL_FILENAME = data/MODEL/player/player_13rightarm.x		# [13]
+#----------------------------
+MODEL_FILENAME = data/MODEL/actor/player_00lowerback.x	# [00]
+MODEL_FILENAME = data/MODEL/actor/player_01leftfoot.x		# [01]
+MODEL_FILENAME = data/MODEL/actor/player_02leftfoot.x		# [02]
+MODEL_FILENAME = data/MODEL/actor/player_03leftfoot.x		# [03]
+MODEL_FILENAME = data/MODEL/actor/player_04rightfoot.x	# [04]
+MODEL_FILENAME = data/MODEL/actor/player_05rightfoot.x	# [05]
+MODEL_FILENAME = data/MODEL/actor/player_06rightfoot.x	# [06]
+MODEL_FILENAME = data/MODEL/actor/player_07body.x			# [07]
+MODEL_FILENAME = data/MODEL/actor/player_08head.x			# [08]
+MODEL_FILENAME = data/MODEL/actor/player_09head.x			# [09]
+MODEL_FILENAME = data/MODEL/actor/player_10leftarm.x		# [10]
+MODEL_FILENAME = data/MODEL/actor/player_11leftarm.x		# [11]
+MODEL_FILENAME = data/MODEL/actor/player_12rightarm.x		# [12]
+MODEL_FILENAME = data/MODEL/actor/player_13rightarm.x		# [13]
 
-#------------------------------------------------------------------------------
+#----------------------------
 # キャラクター情報
-#------------------------------------------------------------------------------
+#----------------------------
 CHARACTERSET
 	NUM_PARTS = 14				# パーツ数
 
@@ -134,5 +131,3 @@ CHARACTERSET
 	END_PARTSSET
 
 END_CHARACTERSET
-
-END_SCRIPT		# この行は絶対消さないこと！

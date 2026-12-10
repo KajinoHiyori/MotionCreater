@@ -28,6 +28,7 @@ class CFileX;			// Xファイルクラス
 class CDebugProc;		// デバッグ表示クラス
 class CCamera;			// カメラクラス
 class CLight;			// ライトクラス
+class CActor;			// アクタクラス
 
 //=============================
 // マネージャークラス定義
@@ -50,20 +51,22 @@ public:
 	static CDebugProc* GetDebugProc(void) { return m_pDebugProc; }
 	static CCamera* GetCamera(void) { return m_pCamera; }
 	static CLight* GetLight(void) { return m_pLight; }
+	static CActor* GetActor(void) { return m_pActor; }
 	static bool GetPause(void) { return m_bPause; }
 	static bool GetEnableObline(void) { return m_bOnline; }
 
 private:
 	void Reload(void);
-	static CRenderer* m_pRenderer;				// レンダラーへのポインタ
-	static CInputKeyboard* m_pKeyboard;		// キーボード入力へのポインタ
-	static CInputMouse* m_pMouse;			// マウス入力へのポインタ
+	static CRenderer* m_pRenderer;		// レンダラーへのポインタ
+	static CInputKeyboard* m_pKeyboard;	// キーボード入力へのポインタ
+	static CInputMouse* m_pMouse;		// マウス入力へのポインタ
 	static CInputJoypad* m_pJoypad;		// ジョイパッド入力へのポインタ
-	static CTexture* m_pTexture;				// テクスチャへのポインタ
-	static CFileX* m_pFileX;					// Xファイルへのポインタ
-	static CDebugProc* m_pDebugProc;			// デバッグ表示へのポインタ
-	static CCamera* m_pCamera;	// カメラへのポインタ
-	static CLight* m_pLight;	// ライトへのポインタ
+	static CTexture* m_pTexture;		// テクスチャへのポインタ
+	static CFileX* m_pFileX;			// Xファイルへのポインタ
+	static CDebugProc* m_pDebugProc;	// デバッグ表示へのポインタ
+	static CCamera* m_pCamera;			// カメラへのポインタ
+	static CLight* m_pLight;			// ライトへのポインタ
+	static CActor* m_pActor;			// アクタへのポインタ
 	static bool m_bPause;		// ポーズ状態の管理
 	static bool m_bOnline;		// オンライン状態管理
 };

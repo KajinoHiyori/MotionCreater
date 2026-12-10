@@ -37,8 +37,9 @@ CActor::CActor(CObject::PRIORITY priority) : CObject(priority)
 	m_move = INIT_D3DVEC3;		// モデルの移動量
 	m_rot = INIT_D3DVEC3;		// モデルの向き
 	m_rotDest = INIT_D3DVEC3;	// モデルの目的の向き
-	memset(&m_apModel[0], NULL, sizeof m_apModel);	// モデルのポインタ
+	m_ppModel = NULL;	// モデルのポインタ
 	m_nNumModel = 0;			// モデル総数
+	m_ppFileName = NULL;		// ファイル名
 	m_pMotion = NULL;			// モーション情報
 	m_pShadowST = NULL;		// 影情報
 	m_fSpeed = 0.0f;	// 速度
@@ -86,13 +87,10 @@ HRESULT CActor::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 	m_pos = pos;
 	m_posOld = pos;
 	m_fSpeed = SPEED;
-	m_move = D3DXVECTOR3(0.0f, 0.0f, m_fSpeed);
+	m_move = INIT_D3DVEC3;
 	m_rot = rot;
 	m_rotDest = rot;
 	
-	// モデル読み込み
-	//LoadScripts();
-
 	// ステンシルシャドウの生成
 	if (m_pShadowST != NULL) return E_FAIL;
 	m_pShadowST = CShadowST::Create(SHADOW_POS, SHADOW_RADIUS, INIT_SCALE, CShadowST::TYPE_CYLINDER);
@@ -106,10 +104,24 @@ HRESULT CActor::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 void CActor::Uninit(void)
 {
 	// モデルの終了処理
-	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
+	if (m_ppModel != NULL)
 	{
-		SAFE_UNINIT(m_apModel[nCntModel]);
+		for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
+		{
+			SAFE_UNINIT(m_ppModel[nCntModel]);
+		}
 	}
+	m_ppModel = NULL;
+
+	// ファイル名の破棄
+	if (m_ppFileName != NULL)
+	{
+		for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
+		{
+			SAFE_DELETE_PLURAL(m_ppFileName[nCntModel]);
+		}
+	}
+	m_ppFileName = NULL;
 
 	// モーションの破棄
 	SAFE_DELETE_SINGULAR(m_pMotion);
@@ -130,6 +142,8 @@ void CActor::Update(void)
 //=============================
 void CActor::Draw(void)
 {
+	if (m_ppModel == NULL)return;
+
 	// デバイスの取得
 	CRenderer* pRenderer = CManager::GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
@@ -154,11 +168,204 @@ void CActor::Draw(void)
 	// モデルごとに描画
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
 	{
-		if (m_apModel[nCntModel] == NULL)continue;
+		if (m_ppModel[nCntModel] == NULL)continue;
 		 // 使用されていた場合、モデルを描画
-		m_apModel[nCntModel]->Draw();
+		m_ppModel[nCntModel]->Draw();
 		
 	}
+}
+
+//=============================
+// Actorの情報設定処理
+//=============================
+bool CActor::LoadActorSet(const char* pFilePath)
+{
+	FILE* pFile = fopen(pFilePath, "r");
+	if (pFile == NULL)
+	{
+		SetMessageBox("ERROR\nUnable to open this file");
+		return false;
+	}
+
+	// 外部ファイル読み取り処理を生成
+	CLoadScripts* pLoadScripts = new CLoadScripts();
+
+	bool bLoadEnd = false;		// 読み込み終了フラグ
+	char aString[MAX_STRING];		// ローカルで文字列を格納
+	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	int nCntModel = 0;	// モデルの読み込み数を格納
+
+	// モデルファイル名取得
+	do
+	{ // 文字列のクリア
+		memset(&aString[0], 0, sizeof aString);
+		memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+		// 読み込んだ行の文字列判定
+		fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+		pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+		if (strstr(&aStringCopy[0], NUM_MODEL) != NULL)
+		{ // NUM_MODELを読み込んだ
+			m_nNumModel = pLoadScripts->LoadInt(&aStringCopy[0]);
+			m_ppFileName = new char* [m_nNumModel];
+			m_ppModel = new CModel* [m_nNumModel];
+		}
+
+		if (strstr(&aStringCopy[0], MODEL_FILENAME) != NULL)
+		{ // MODEL_FILENAMEを読み込んだ
+			pLoadScripts->LoadFileName(&aStringCopy[0]);
+			m_ppFileName[nCntModel] = new char[sizeof(aStringCopy) + 1];
+			strcpy(m_ppFileName[nCntModel], &aStringCopy[0]);
+
+			nCntModel++;
+			if (nCntModel == m_nNumModel)
+			{
+				bLoadEnd = true;
+			}
+		}
+	} while (bLoadEnd == false);
+
+	// ファイルを閉じる
+	fclose(pFile);
+
+	// 外部ファイル読み取り処理を破棄
+	SAFE_DELETE_SINGULAR(pLoadScripts);
+
+	// Actorのオフセット設定処理
+	SetActorOffset(pFilePath);
+
+	return true;
+}
+
+//=============================
+// Actorのオフセット設定処理
+//=============================
+bool CActor::SetActorOffset(const char* pFilePath)
+{
+	FILE* pFile = fopen(pFilePath, "r");
+
+	if (pFile == NULL)
+	{ // 読み込みに失敗
+		return false;
+	}
+
+	// 外部ファイル読み取り処理を生成
+	CLoadScripts* pLoadScripts = new CLoadScripts();
+
+	bool bLoadEnd = false;		// 読み込み終了フラグ
+	char aString[MAX_STRING];		// ローカルで文字列を格納
+	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	int nIdx = 0;
+	int* pParentIdx = new int[m_nNumModel];	// 親を指定
+	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
+	{
+		pParentIdx[nCntModel] = -1;
+	}
+
+	do
+	{ // 文字列のクリア
+		memset(&aString[0], 0, sizeof aString);
+		memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+		// 読み込んだ行の文字列判定
+		fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+		pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+		if (strstr(&aStringCopy[0], CHARACTERSET) != NULL)
+		{ // CHARACTERSETを読み込んだ
+			while (1)
+			{
+				// 文字列のクリア
+				memset(&aString[0], 0, sizeof aString);
+				memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+				// 読み込んだ行の文字列判定
+				fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+				pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+				if (strstr(&aStringCopy[0], NUM_PARTS) != NULL)
+				{ // NUM_PARTSを読み込んだ
+					int nNumParts = pLoadScripts->LoadInt(&aStringCopy[0]);
+					if (m_nNumModel != nNumParts)
+					{ // モデル数とパーツ数が合わない場合早期リターン
+						// ファイルを閉じる
+						fclose(pFile);
+						// 外部ファイル読み取り処理を破棄
+						SAFE_DELETE_SINGULAR(pLoadScripts);
+						return false;
+					}
+				}
+
+				if (strstr(&aStringCopy[0], PARTSSET) != NULL)
+				{ // PARTSSETを読み込んだ
+					int nParent = -1;
+					D3DXVECTOR3 pos = INIT_D3DVEC3;
+					D3DXVECTOR3 rot = INIT_D3DVEC3;
+
+					while (1)
+					{
+						// 文字列のクリア
+						memset(&aString[0], 0, sizeof aString);
+						memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+						// 読み込んだ行の文字列判定
+						fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+						pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+						if (strstr(&aStringCopy[0], INDEX) != NULL)
+						{ // INDEXを読み込んだ
+							nIdx = pLoadScripts->LoadInt(&aStringCopy[0]);
+						}
+						if (strstr(&aStringCopy[0], PARENT) != NULL)
+						{ // PARENTを読み込んだ
+							pParentIdx[nIdx] = pLoadScripts->LoadInt(&aStringCopy[0]);
+						}
+						if (strstr(&aStringCopy[0], POS) != NULL)
+						{ // POSを読み込んだ
+							pos = pLoadScripts->LoadVector3(&aStringCopy[0]);
+						}
+						if (strstr(&aStringCopy[0], ROT) != NULL)
+						{ // ROTを読み込んだ
+							rot = pLoadScripts->LoadVector3(&aStringCopy[0]);
+						}
+						if (strstr(&aStringCopy[0], END_PARTSSET) != NULL)
+						{ // END_PARTSSETを読み込んだ
+							m_ppModel[nIdx] = CModel::Create(pos, rot, m_ppFileName[nIdx]);
+							break;
+						}
+					}
+				}
+
+				if (strstr(&aStringCopy[0], END_CHARACTERSET) != NULL)
+				{ // END_CHARACTERSETを読み込んだ
+					bLoadEnd = true;
+					break;
+				}
+			}
+		}
+	} while (bLoadEnd == false);
+
+	// ファイルを閉じる
+	fclose(pFile);
+
+	// 外部ファイル読み取り処理を破棄
+	SAFE_DELETE_SINGULAR(pLoadScripts);
+
+	// モデルの親を指定
+	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
+	{
+		if (pParentIdx[nCntModel] == -1)
+		{
+			m_ppModel[nCntModel]->SetParent(NULL);
+			continue;
+		}
+		m_ppModel[nCntModel]->SetParent(m_ppModel[pParentIdx[nCntModel]]);
+	}
+
+	SAFE_DELETE_PLURAL(pParentIdx);
+
+	return true;
 }
 
 #if 0
