@@ -29,6 +29,7 @@ class CDebugProc;		// デバッグ表示クラス
 class CCamera;			// カメラクラス
 class CLight;			// ライトクラス
 class CActor;			// アクタクラス
+class CField;			// フィールドクラス
 
 //=============================
 // マネージャークラス定義
@@ -52,6 +53,7 @@ public:
 	static CCamera* GetCamera(void) { return m_pCamera; }
 	static CLight* GetLight(void) { return m_pLight; }
 	static CActor* GetActor(void) { return m_pActor; }
+	static CField* GetField(void) { return m_pField; }
 	static bool GetPause(void) { return m_bPause; }
 	static bool GetEnableObline(void) { return m_bOnline; }
 
@@ -67,6 +69,7 @@ private:
 	static CCamera* m_pCamera;			// カメラへのポインタ
 	static CLight* m_pLight;			// ライトへのポインタ
 	static CActor* m_pActor;			// アクタへのポインタ
+	static CField* m_pField;			// フィールドへのポインタ
 	static bool m_bPause;		// ポーズ状態の管理
 	static bool m_bOnline;		// オンライン状態管理
 };

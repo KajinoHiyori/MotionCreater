@@ -111,7 +111,7 @@ void CActor::Uninit(void)
 			SAFE_UNINIT(m_ppModel[nCntModel]);
 		}
 	}
-	m_ppModel = NULL;
+	SAFE_DELETE_PLURAL(m_ppModel);
 
 	// ファイル名の破棄
 	if (m_ppFileName != NULL)
@@ -121,7 +121,7 @@ void CActor::Uninit(void)
 			SAFE_DELETE_PLURAL(m_ppFileName[nCntModel]);
 		}
 	}
-	m_ppFileName = NULL;
+	SAFE_DELETE_PLURAL(m_ppFileName);
 
 	// モーションの破棄
 	SAFE_DELETE_SINGULAR(m_pMotion);
@@ -135,6 +135,10 @@ void CActor::Uninit(void)
 //=============================
 void CActor::Update(void)
 {
+	if (CManager::GetInputKeyboard()->GetTrigger(DIK_0) == true)
+	{
+		m_pos.x += 50.0f;
+	}
 }
 
 //=============================
@@ -293,6 +297,7 @@ bool CActor::SetActorOffset(const char* pFilePath)
 						fclose(pFile);
 						// 外部ファイル読み取り処理を破棄
 						SAFE_DELETE_SINGULAR(pLoadScripts);
+						SAFE_DELETE_PLURAL(pParentIdx);
 						return false;
 					}
 				}

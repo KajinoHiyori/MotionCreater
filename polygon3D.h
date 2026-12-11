@@ -39,9 +39,9 @@ public:
 
 	CPolygon3D();
 	~CPolygon3D();
-	static CPolygon3D* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, float fWidth, float fHeight, TYPE type = CENTER_MIDDLE);
+	static CPolygon3D* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, float fWidth, float fHeight, TYPE type);
 	HRESULT Init(void) { return E_FAIL; }
-	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, float fWidth, float fHeight, TYPE type = CENTER_MIDDLE);
+	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, float fWidth, float fHeight, TYPE type);
 	void SetTextureIdx(int nIdx) { m_nIdxTexture = nIdx; }
 	void Uninit(void);
 	void Update(void);

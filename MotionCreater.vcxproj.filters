@@ -61,6 +61,15 @@
     <Filter Include="actor\h">
       <UniqueIdentifier>{d3680440-7c00-4fa8-91ad-81243227d3c7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="event">
+      <UniqueIdentifier>{07427b28-dcdc-4e2a-9474-e69f5977d21e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="event\cpp">
+      <UniqueIdentifier>{5ae6d39f-e1ad-4a85-8f29-45fa888c9f25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="event\h">
+      <UniqueIdentifier>{81137788-8652-4a23-8d3c-48bf58fc0d2e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="camera.cpp">
@@ -149,6 +158,9 @@
     </ClCompile>
     <ClCompile Include="actor.cpp">
       <Filter>actor\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="field.cpp">
+      <Filter>event</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -241,6 +253,9 @@
     </ClInclude>
     <ClInclude Include="actor.h">
       <Filter>actor\h</Filter>
+    </ClInclude>
+    <ClInclude Include="field.h">
+      <Filter>event</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

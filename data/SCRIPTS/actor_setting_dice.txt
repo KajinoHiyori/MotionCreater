@@ -1,0 +1,59 @@
+#============================
+# MotionCreater
+# Author : Kajino Hiyori
+#============================
+
+#----------------------------
+# モデル数
+#----------------------------
+NUM_MODEL = 5
+
+#----------------------------
+# モデルファイル名
+#----------------------------
+MODEL_FILENAME = data/MODEL/player/00_body.x	# [00]
+MODEL_FILENAME = data/MODEL/player/01_Larm.x	# [01]
+MODEL_FILENAME = data/MODEL/player/02_Rarm.x	# [02]
+MODEL_FILENAME = data/MODEL/player/03_Lfoot.x	# [03]
+MODEL_FILENAME = data/MODEL/player/04_Rfoot.x	# [04]
+
+#----------------------------
+# キャラクター情報
+#----------------------------
+CHARACTERSET
+	NUM_PARTS = 5					# パーツ数
+	PARTSSET						# [0]体
+		INDEX = 0
+		PARENT = -1					# (親)NULL
+		POS = 0.0 19.5 0.0
+		ROT = 0.0 0.0 0.0
+	END_PARTSSET
+
+	PARTSSET						# [1]左手
+		INDEX = 1
+		PARENT = 0					# (親)体
+		POS = 12.5 -2.0 0.0
+		ROT = 0.0 0.0 4.75
+	END_PARTSSET
+
+	PARTSSET						# [2]右手
+		INDEX = 2
+		PARENT = 0					# (親)体
+		POS = -12.5 -2.0 0.0
+		ROT = 0.0 0.0 -4.75
+	END_PARTSSET
+
+	PARTSSET						# [3]左足
+		INDEX = 3
+		PARENT = 0					# (親)体
+		POS = 5.0 -12.5 0.0
+		ROT = 0.0 0.0 0.0
+	END_PARTSSET
+
+	PARTSSET						# [4]右足
+		INDEX = 4
+		PARENT = 0					# (親)体
+		POS = -5.0 -12.5 0.0
+		ROT = 0.0 0.0 0.0
+	END_PARTSSET
+END_CHARACTERSET

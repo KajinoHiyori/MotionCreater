@@ -150,6 +150,7 @@
     <ClCompile Include="actor.cpp" />
     <ClCompile Include="camera.cpp" />
     <ClCompile Include="debugproc.cpp" />
+    <ClCompile Include="field.cpp" />
     <ClCompile Include="fileX.cpp" />
     <ClCompile Include="input.cpp" />
     <ClCompile Include="light.cpp" />
@@ -182,6 +183,7 @@
     <ClInclude Include="camera.h" />
     <ClInclude Include="color.h" />
     <ClInclude Include="debugproc.h" />
+    <ClInclude Include="field.h" />
     <ClInclude Include="fileX.h" />
     <ClInclude Include="input.h" />
     <ClInclude Include="light.h" />

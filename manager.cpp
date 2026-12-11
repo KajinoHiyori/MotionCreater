@@ -18,6 +18,7 @@
 #include "fileX.h"
 #include "shadowST.h"
 #include "actor.h"
+#include "field.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -32,6 +33,7 @@ CDebugProc* CManager::m_pDebugProc = NULL;		// デバッグ表示へのポインタ
 CCamera* CManager::m_pCamera = NULL;			// カメラへのポインタ
 CLight* CManager::m_pLight = NULL;				// ライトへのポインタ
 CActor* CManager::m_pActor = NULL;				// アクタへのポインタ
+CField* CManager::m_pField = NULL;				// フィールドへのポインタ
 bool CManager::m_bPause = false;				// ポーズ状態管理[true : ポーズ中 / false : 通常]
 bool CManager::m_bOnline = true;				// オンライン状態管理
 
@@ -256,6 +258,13 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 	// デバッグ表示入力初期化処理
 	m_pDebugProc->Init();
 
+	// フィールド生成================================================
+	if (m_pField == NULL)
+	{
+		m_pField = CField::Create();
+		if (m_pField == NULL) return E_FAIL;
+	}
+
 	// アクタ生成================================================
 	if (m_pActor == NULL)
 	{
@@ -283,6 +292,9 @@ void CManager::Uninit(void)
 
 	// アクタへのポインタをクリア
 	m_pActor = NULL;
+
+	// フィールドへのポインタをクリア
+	m_pField = NULL;
 
 	// ステンシルポリゴンの破棄
 	CShadowST::UninitPolygon();

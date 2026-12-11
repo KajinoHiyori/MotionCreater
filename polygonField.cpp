@@ -195,9 +195,6 @@ void CPolygonField::Draw(void)
 
 	D3DXMATRIX mtxRot, mtxTrans;	// 計算用マトリックス
 
-	// ライトをオフにする
-	pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
-
 	// ワールドマトリックスの初期化(デフォルトの値にする)
 	D3DXMatrixIdentity(&m_mtxWorld);
 
@@ -223,9 +220,6 @@ void CPolygonField::Draw(void)
 
 	// ポリゴンの描画
 	pDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, 2);
-
-	// ライトをオンにする
-	pDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
 }
 
 //=============================
