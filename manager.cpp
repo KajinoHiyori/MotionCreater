@@ -271,7 +271,7 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 		m_pActor = CActor::Create(INIT_D3DVEC3, INIT_D3DVEC3);
 		if (m_pActor == NULL) return E_FAIL;
 		if (m_pActor->LoadActorSet(ACTORSET_PATH) == false)
-		{
+		{ // ƒAƒNƒ^‚Ì“Ç‚İ‚İˆ—
 			return E_FAIL;
 		}
 	}

@@ -32,15 +32,13 @@ class CField;	// フィールドクラス
 class CActor : public CObject
 {
 public:
-	// モーションの種類
+	// モード管理
 	typedef enum
 	{
-		MOTIONUNDER_WALK = 0,		// 歩き
-		MOTIONUNDER_RUN,			// 走る
-		MOTIONUNDER_JUMP,			// ジャンプ
-		MOTIONUNDER_FALLX,			// X方向管理落下
-		MOTIONUNDER_MAX
-	}MOTIONTYPE;
+		MODE_OFFSET = 0,	// オフセット設定
+
+		MODE_MAX
+	}MODE;
 
 	CActor(CObject::PRIORITY priority = CObject::PRIORITY_CHARACTOR);
 	~CActor();
@@ -56,7 +54,12 @@ public:
 	bool LoadActorSet(const char* pFilePath);
 
 private:
+	void ModeManager(void);
+	void ModeUpdate(void);
+	void OffsetUpdate(void);
+	void ChangeOperate(void);
 	bool SetActorOffset(const char* pFilePath);
+	MODE m_mode;	// モード管理
 	D3DXVECTOR3	m_pos;			// 位置
 	D3DXVECTOR3	m_posOld;		// 1フレーム前の位置
 	D3DXVECTOR3	m_move;			// 移動量
@@ -70,6 +73,9 @@ private:
 	CShadowST* m_pShadowST;		// 影情報
 	float m_fSpeed;	// 移動速度
 	bool m_bJump;	// ジャンプ
+	CModel* m_pArrow;	// 矢印表示
+	//オフセット設定用メンバ変数==========================
+	int m_nOffsetIdx;	// 現在操作中のモデルインデックス
 };
 
 #endif

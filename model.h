@@ -44,8 +44,10 @@ public:
 	void SetPosition(D3DXVECTOR3 pos) { m_pos = pos; }
 	void SetRotation(D3DXVECTOR3 rot) { m_rot = rot; }
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
-	D3DXVECTOR3 GetPosOffset(void) { return m_posOffset; }
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
+	void SetPosOffset(D3DXVECTOR3 pos) { m_posOffset = pos; }
+	void SetRotOffset(D3DXVECTOR3 rot) { m_rotOffset = rot; }
+	D3DXVECTOR3 GetPosOffset(void) { return m_posOffset; }
 	D3DXVECTOR3 GetRotOffset(void) { return m_rotOffset; }
 	D3DXVECTOR3 GetVtxMax(void) { return m_vtxMax; }
 	D3DXVECTOR3 GetVtxMin(void) { return m_vtxMin; }
