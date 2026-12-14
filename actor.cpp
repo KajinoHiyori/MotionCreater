@@ -135,10 +135,8 @@ void CActor::Uninit(void)
 //=============================
 void CActor::Update(void)
 {
-	if (CManager::GetInputKeyboard()->GetTrigger(DIK_0) == true)
-	{
-		m_pos.x += 50.0f;
-	}
+	if (m_pShadowST == NULL)return;
+	m_pShadowST->SetPosition(SHADOW_POS);
 }
 
 //=============================

@@ -14,7 +14,7 @@
 // マクロ定義
 //=============================
 #define FONT_SIZE	(18)	// フォントサイズ
-#define FONT_COLOR	(D3DCOLOR_RGBA(255, 255, 0, 255))
+#define FONT_COLOR	(D3DCOLOR_RGBA(0, 0, 255, 255))
 
 //=============================
 // コンストラクタ

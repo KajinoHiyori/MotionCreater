@@ -78,20 +78,26 @@ CField* CField::Create(void)
 HRESULT CField::Init()
 {
 	CTexture* pTexture = CManager::GetTexture();
-
+	int nTexture = pTexture->Register(FIELD_TEXTURE);
 	m_fWidth = FIELD_WIDTH;	// •
 	m_fHeight = FIELD_HEIGHT;	// ‚‚³
 	m_fDepth = FIELD_DEPTH;	// ‰œs‚«
 	// ƒ|ƒŠƒSƒ“¶¬
 	m_pField = CPolygonField::Create(INIT_D3DVEC3, INIT_D3DVEC3, COLOR_WHITE, m_fWidth, m_fDepth);
-	m_pField->SetTextureIdx(pTexture->Register(FIELD_TEXTURE));
+	m_pField->SetTextureIdx(nTexture);
 	m_pField->SetTexMaxX(FIELD_TEXSIZE);
 	m_pField->SetTexMaxY(FIELD_TEXSIZE);
 	m_apWall[0] = CPolygon3D::Create(D3DXVECTOR3(0.0f, 0.0f, m_fDepth), INIT_D3DVEC3, COLOR_WHITE, m_fWidth, m_fHeight, CPolygon3D::CENTER_BUTTON);
 	m_apWall[1] = CPolygon3D::Create(D3DXVECTOR3(0.0f, 0.0f, -m_fDepth), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), COLOR_WHITE, m_fWidth, m_fHeight, CPolygon3D::CENTER_BUTTON);
 	m_apWall[2] = CPolygon3D::Create(D3DXVECTOR3(m_fWidth, 0.0f, 0.0f),  D3DXVECTOR3(0.0f, HALF_D3DXPI, 0.0f), COLOR_WHITE, m_fWidth, m_fHeight, CPolygon3D::CENTER_BUTTON);
 	m_apWall[3] = CPolygon3D::Create(D3DXVECTOR3(-m_fWidth, 0.0f, 0.0f),  D3DXVECTOR3(0.0f, -HALF_D3DXPI, 0.0f), COLOR_WHITE, m_fWidth, m_fHeight, CPolygon3D::CENTER_BUTTON);
-
+	for (int nCntWall = 0; nCntWall < NUM_FIELDWALL; nCntWall++)
+	{
+		if (m_apWall[nCntWall] == NULL) continue;
+		m_apWall[nCntWall]->SetTextureIdx(nTexture);
+		m_apWall[nCntWall]->SetTexMaxX(FIELD_TEXSIZE);
+		m_apWall[nCntWall]->SetTexMaxY(FIELD_TEXSIZE * 0.25f);
+	}
 	return S_OK;
 }
 
