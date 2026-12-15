@@ -298,12 +298,39 @@ void CActor::OffsetUpdate(void)
 	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
 	D3DXVECTOR3 posOffset = m_ppModel[m_nOffsetIdx]->GetPosition();
 	D3DXVECTOR3 rotOffset = m_ppModel[m_nOffsetIdx]->GetRotation();
+	// fRotX
 	if (pKeyboard->GetPress(DIK_T) == true)
 	{
 		rotOffset.x -= ROT_CHANGE;
-		rotOffset.x = AngleNormalize(rotOffset.x);
-		m_ppModel[m_nOffsetIdx]->SetRotation(rotOffset);
 	}
+	else if (pKeyboard->GetPress(DIK_G) == true)
+	{
+		rotOffset.x += ROT_CHANGE;
+	}
+	// fRotY
+	if (pKeyboard->GetPress(DIK_Y) == true)
+	{
+		rotOffset.y -= ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_H) == true)
+	{
+		rotOffset.y += ROT_CHANGE;
+	}
+	// fRotZ
+	if (pKeyboard->GetPress(DIK_U) == true)
+	{
+		rotOffset.z -= ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_J) == true)
+	{
+		rotOffset.x += ROT_CHANGE;
+	}
+
+	rotOffset.x = AngleNormalize(rotOffset.x);
+	rotOffset.y = AngleNormalize(rotOffset.y);
+	rotOffset.z = AngleNormalize(rotOffset.z);
+	m_ppModel[m_nOffsetIdx]->SetRotation(rotOffset);
+	m_ppModel[m_nOffsetIdx]->SetRotOffset(rotOffset);
 
 	CDebugProc* pDebug = CManager::GetDebugProc();
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
