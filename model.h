@@ -35,8 +35,10 @@ public:
 	CModel();
 	~CModel();
 	static CModel* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName);
+	static CModel* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int nIdx);
 	HRESULT Init(void) { return S_OK; }
 	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName);
+	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int nIdx);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
@@ -52,8 +54,11 @@ public:
 	D3DXVECTOR3 GetVtxMax(void) { return m_vtxMax; }
 	D3DXVECTOR3 GetVtxMin(void) { return m_vtxMin; }
 	D3DXMATRIX GetMtxWorld(void) { return m_mtxWorld; }
+	void SetScale(D3DXVECTOR3 scl) { m_scl = scl; }
+	D3DXVECTOR3 GetScale(void) { return m_scl; }
 	D3DXMATRIX GetMtxToPos(void);
 	void SetColor(COLORTYPE colType, D3DXCOLOR col = COLOR_WHITE) { m_colType = colType; m_col = col; }
+	void SetModelIdx(int nIdx);
 
 private:
 	D3DXMATRIX	m_mtxWorld;		// ワールドマトリックス
@@ -63,6 +68,7 @@ private:
 	D3DXVECTOR3 m_rotOffset;	// モデルの向き[オフセット]
 	D3DXVECTOR3	m_vtxMin;	// モデルの大きさ(最小)
 	D3DXVECTOR3	m_vtxMax;	// モデルの大きさ(最大)
+	D3DXVECTOR3 m_scl;	// 拡大率
 	CModel* m_pParent;		// 親モデルへのポインタ
 	int m_nIdx;				// Xファイルインデックス
 	COLORTYPE m_colType;	// モデルの色状態

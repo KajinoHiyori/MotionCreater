@@ -48,7 +48,7 @@
 #define FVF_VERTEX_2D					(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)	// 頂点フォーマット
 #define FVF_VERTEX_3D					(D3DFVF_XYZ		|	D3DFVF_NORMAL		| D3DFVF_DIFFUSE	|	D3DFVF_TEX1)	// 頂点フォーマット[3D]
 #define FVF_VERTEX_3D_MULTI				(D3DFVF_XYZ		|	D3DFVF_NORMAL		| D3DFVF_DIFFUSE	|	D3DFVF_TEX2)	// 頂点フォーマット[3D]
-#define WINDOW_NAME						"Motion Creater"	// ウィンドウの名前(キャプションに表示)
+#define WINDOW_NAME						"MotionCreater"	// ウィンドウの名前(キャプションに表示)
 #define HALF_D3DXPI						(D3DX_PI * 0.5f)	// 円周率の約半分
 #define DOUBLE_D3DXPI					(D3DX_PI * 2.0f)	// 円周率の約2倍
 #define INIT_D3DVEC3					(D3DXVECTOR3(0.0f, 0.0f, 0.0f))	// D3DXVECTOR3型の初期値
@@ -60,7 +60,7 @@
 #define CAMERATYPE_ORTHO				// 平衡投影
 #undef	CAMERATYPE_ORTHO				// 平衡投影定義の無効化
 #define FOV_DEFAULT						(45.0f)	// 基本の視野角
-#define CAMERA_CLOSEST					(10.0f)	// カメラとの距離がこれ以上近い場合、描画を行わない
+#define CAMERA_CLOSEST					(100.0f)	// カメラとの距離がこれ以上近い場合、描画を行わない
 #define CAMERA_FARTHEST					(10000.0f)	// カメラとの距離がこれ以上遠い場合、描画を行わない
 #define CORRECTION_MOVE					(0.1f)	// 移動の減衰係数
 #define CORRECTION_ROT					(0.2f)	// 回転の減衰係数
@@ -70,6 +70,8 @@
 #define SAFE_RELEASE(pointer)			if (pointer != NULL){pointer->Release(); pointer = NULL;}						// Release
 #define	SAFE_DELETE_SINGULAR(pointer)	if (pointer != NULL){delete pointer; pointer = NULL;}							// delete
 #define	SAFE_DELETE_PLURAL(pointer)		if (pointer != NULL){delete[] pointer; pointer = NULL;}							// delete[]
+#define SAFE_DRAW(pointer)				if (pointer != NULL){pointer->Draw();}	// Draw
+#define SAFE_DRAW_MTX(pointer, mtx)		if (pointer != NULL){pointer->Draw(mtx);}	// DrawMtx
 
 //=============================
 // 頂点情報[2D]の構造体を定義
@@ -108,9 +110,6 @@ typedef struct
 //=============================
 // プロトタイプ宣言
 //=============================
-float AngleNormalize(float fAngle);
-bool CrossCollisionLeft(D3DXVECTOR3 pos, D3DXVECTOR3 posPoint, D3DXVECTOR3 vecLine);
-bool CrossCollisionRight(D3DXVECTOR3 pos, D3DXVECTOR3 posPoint, D3DXVECTOR3 vecLine);
 void DestroyApp(void);
 void SetMessageBox(const char* pChar);
 #endif

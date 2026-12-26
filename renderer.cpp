@@ -423,7 +423,7 @@ void CRenderer::SetShake(float fRange, int nTime)
 void CRenderer::UpdateShake(void)
 {
 	m_fShake += SHAKE_DIR;
-	m_fShake = AngleNormalize(m_fShake);
+	m_fShake = CMath::AngleNormalize(m_fShake);
 	m_nShakeCounter--;
 	if (m_nShakeCounter <= 0)
 	{

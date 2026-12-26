@@ -220,64 +220,6 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	return DefWindowProc(hWnd, uMsg, wParam, lParam); // 既定の処理を返す
 }
 
-//========================================================================
-// 角度の正規化
-//========================================================================
-float AngleNormalize(float fAngle)
-{
-	int nNum = 0;
-
-	while (1)
-	{
-		if (fAngle > D3DX_PI)
-		{
-			fAngle -= D3DX_PI * 2;
-		}
-		if (fAngle < -D3DX_PI)
-		{
-			fAngle += D3DX_PI * 2;
-		}
-
-		if ((fAngle <= D3DX_PI && fAngle >= -D3DX_PI) || nNum >= 5)
-		{ // 正規化に成功した場合処理を抜ける
-			break;
-		}
-		nNum++;
-	};
-	return fAngle;
-}
-
-
-//=============================
-// 外積判定
-//=============================
-bool CrossCollisionLeft(D3DXVECTOR3 pos, D3DXVECTOR3 posPoint, D3DXVECTOR3 vecLine)
-{
-	bool bCollision = false;	// 衝突判定
-
-	D3DXVECTOR3 vecToPos = pos - posPoint;
-	if (((vecLine.z * vecToPos.x) - (vecLine.x * vecToPos.z)) > 0.0f)
-	{
-		bCollision = true;
-	}
-	return bCollision;
-}
-
-//=============================
-// 外積判定
-//=============================
-bool CrossCollisionRight(D3DXVECTOR3 pos, D3DXVECTOR3 posPoint, D3DXVECTOR3 vecLine)
-{
-	bool bCollision = false;	// 衝突判定
-
-	D3DXVECTOR3 vecToPos = pos - posPoint;
-	if (((vecLine.z * vecToPos.x) - (vecLine.x * vecToPos.z)) < 0.0f)
-	{ // モデルの左奥基点
-		bCollision = true;
-	}
-	return bCollision;
-}
-
 //=============================
 // アプリケーション終了関数
 //=============================

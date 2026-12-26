@@ -157,6 +157,7 @@
     <ClCompile Include="loadscripts.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="manager.cpp" />
+    <ClCompile Include="math.cpp" />
     <ClCompile Include="model.cpp" />
     <ClCompile Include="modelX.cpp" />
     <ClCompile Include="motion.cpp" />
@@ -190,6 +191,7 @@
     <ClInclude Include="loadscripts.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="manager.h" />
+    <ClInclude Include="math.h" />
     <ClInclude Include="model.h" />
     <ClInclude Include="modelX.h" />
     <ClInclude Include="motion.h" />

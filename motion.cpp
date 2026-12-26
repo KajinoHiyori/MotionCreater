@@ -468,11 +468,11 @@ float CMotion::SetBlendRot(float fRate, float fNext, float fNow, float fRateBlen
 	float fDiffKey = fNext - fNow;
 	float fRotCurrent = fNow + (fDiffKey * fRate);
 	// 角度補正
-	fRotCurrent = AngleNormalize(fRotCurrent);
+	fRotCurrent = CMath::AngleNormalize(fRotCurrent);
 	// ブレンドモーション情報
 	float fDiffKeyBlend = fNextBlend - fNowBlend;
 	// 角度補正
-	fDiffKeyBlend = AngleNormalize(fDiffKeyBlend);
+	fDiffKeyBlend = CMath::AngleNormalize(fDiffKeyBlend);
 	float fRotBlend = fNowBlend + (fDiffKeyBlend * fRateBlend);
 	// 差分を求め、位置を求める
 	float fDiffBrend = fRotBlend - fRotCurrent;
@@ -500,9 +500,9 @@ float CMotion::SetRot(float fRate, float fNext, float fNow)
 	float fRot = 0.0f;
 	float fDiffKey = fNext - fNow;
 	// 角度補正
-	fDiffKey = AngleNormalize(fDiffKey);
+	fDiffKey = CMath::AngleNormalize(fDiffKey);
 	fRot = fNow + fDiffKey * fRate;
-	return AngleNormalize(fRot);
+	return CMath::AngleNormalize(fRot);
 }
 
 //=============================

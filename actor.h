@@ -40,6 +40,15 @@ public:
 		MODE_MAX
 	}MODE;
 
+	// 操作タイプ指定
+	typedef enum
+	{
+		OPERATE_POS = 0,	// POS
+		OPERATE_ROT,		// ROT
+		OPERATE_SCL,		// SCL
+		OPERATE_MAX
+	}OPERATE;
+
 	CActor(CObject::PRIORITY priority = CObject::PRIORITY_CHARACTOR);
 	~CActor();
 	static CActor* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot);
@@ -55,9 +64,15 @@ public:
 
 private:
 	void ModeManager(void);
+	void ChangeModel(void);
+	void ChangeOperate(void);
 	void ModeUpdate(void);
 	void OffsetUpdate(void);
-	void ChangeOperate(void);
+	void PosOffsetUpdate(void);
+	void RotOffsetUpdate(void);
+	void SclOffsetUpdate(void);
+	void DrawDebugOffset(void);
+	//外部ファイル読み込み==========================
 	bool SetActorOffset(const char* pFilePath);
 	MODE m_mode;	// モード管理
 	D3DXVECTOR3	m_pos;			// 位置
@@ -73,7 +88,10 @@ private:
 	CShadowST* m_pShadowST;		// 影情報
 	float m_fSpeed;	// 移動速度
 	bool m_bJump;	// ジャンプ
-	CModel* m_pArrow;	// 矢印表示
+	CModel* m_pOperate;	// 操作ガイド
+	OPERATE m_operate;	// 操作タイプ
+	int m_aOperateIdx[OPERATE_MAX];	// 操作モデルのインデックス
+	static const char* m_apModelName[OPERATE_MAX];	// モデル名
 	//オフセット設定用メンバ変数==========================
 	int m_nOffsetIdx;	// 現在操作中のモデルインデックス
 };

@@ -162,6 +162,9 @@
     <ClCompile Include="field.cpp">
       <Filter>event\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="math.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="camera.h">
@@ -256,6 +259,9 @@
     </ClInclude>
     <ClInclude Include="field.h">
       <Filter>event\h</Filter>
+    </ClInclude>
+    <ClInclude Include="math.h">
+      <Filter>main\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

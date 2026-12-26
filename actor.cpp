@@ -17,15 +17,29 @@
 #include "texture.h"
 #include "model.h"
 #include "shadowST.h"
+#include "fileX.h"
 
 //=============================
 // マクロ定義
 //=============================
 #define SPEED			(2.0f)	// デフォルトの速度
 #define RADIUS			(15.0f)	// 半径
+#define GUIDE_SCALE	(0.5f)	// 操作ガイド拡大率
+#define OPERATE_VEC3	(D3DXVECTOR3(GUIDE_SCALE, GUIDE_SCALE, GUIDE_SCALE))	// 操作ガイド拡大率[Vecto3型]
 #define SHADOW_RADIUS	(2.0f)	// 影の拡大率
 #define SHADOW_POS		(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
-#define ARROW_PATH		("data\\MODEL\\arrow.x")	// 矢印のモデルパス
+// 値の操作値=============================
+#define ROT_CHANGE		(0.03f) // 角度変更
+
+//=============================
+// 静的メンバ変数宣言
+//=============================
+const char* CActor::m_apModelName[OPERATE_MAX]
+{
+	"data\\MODEL\\operate\\position.x",	// POSのモデルパス
+	"data\\MODEL\\operate\\rotation.x",	// ROTのモデルパス
+	"data\\MODEL\\operate\\scale.x",	// SCLのモデルパス
+};
 
 //=============================
 // コンストラクタ
@@ -39,15 +53,20 @@ CActor::CActor(CObject::PRIORITY priority) : CObject(priority)
 	m_move = INIT_D3DVEC3;		// モデルの移動量
 	m_rot = INIT_D3DVEC3;		// モデルの向き
 	m_rotDest = INIT_D3DVEC3;	// モデルの目的の向き
-	m_ppModel = NULL;	// モデルのポインタ
+	m_ppModel = NULL;			// モデルのポインタ
 	m_nNumModel = 0;			// モデル総数
 	m_ppFileName = NULL;		// ファイル名
 	m_pMotion = NULL;			// モーション情報
-	m_pShadowST = NULL;		// 影情報
-	m_fSpeed = 0.0f;	// 速度
-	m_bJump = false;	// ジャンプフラグ
-	m_pArrow = NULL;	// 矢印表示
-	m_nOffsetIdx = 0;	// 現在操作中のモデルインデックス
+	m_pShadowST = NULL;			// 影情報
+	m_fSpeed = 0.0f;			// 速度
+	m_bJump = false;			// ジャンプフラグ
+	m_pOperate = NULL;			// 操作ガイド
+	m_operate = OPERATE_POS;	// 操作タイプ
+	m_nOffsetIdx = 0;			// 現在操作中のモデルインデックス
+	for (int nCntOperate = 0; nCntOperate < OPERATE_MAX; nCntOperate++)
+	{ // 操作モデルのインデックス格納
+		m_aOperateIdx[nCntOperate] = 0;
+	}
 }
 
 //=============================
@@ -94,9 +113,18 @@ HRESULT CActor::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 	m_move = INIT_D3DVEC3;
 	m_rot = rot;
 	m_rotDest = rot;
+	m_operate = OPERATE_POS;
+	
+	CFileX* pFileX = CManager::GetFileX();
+	// モデルの情報を設定
+	for (int nCnt = 0; nCnt < OPERATE_MAX; nCnt++)
+	{
+		m_aOperateIdx[nCnt] = pFileX->Register(m_apModelName[nCnt]);
+	}
 
-	// 矢印の生成
-	m_pArrow = CModel::Create(INIT_D3DVEC3, INIT_D3DVEC3, ARROW_PATH);
+	// 操作タイプの生成
+	m_pOperate = CModel::Create(INIT_D3DVEC3, INIT_D3DVEC3, m_aOperateIdx[m_operate]);
+	m_pOperate->SetScale(OPERATE_VEC3);
 
 	// ステンシルシャドウの生成
 	if (m_pShadowST != NULL) return E_FAIL;
@@ -121,7 +149,7 @@ void CActor::Uninit(void)
 	SAFE_DELETE_PLURAL(m_ppModel);
 
 	// 矢印の破棄
-	SAFE_UNINIT(m_pArrow);
+	SAFE_UNINIT(m_pOperate);
 
 	// ファイル名の破棄
 	if (m_ppFileName != NULL)
@@ -149,6 +177,9 @@ void CActor::Update(void)
 	ModeManager();
 
 	// 操作モデルの変更
+	ChangeModel();
+
+	// 操作タイプの変更
 	ChangeOperate();
 
 	// モードごとの更新処理
@@ -195,9 +226,7 @@ void CActor::Draw(void)
 		m_ppModel[nCntModel]->Draw();
 	}
 
-	if (m_pArrow == NULL) return;
-	// 矢印の描画処理
-	m_pArrow->Draw();
+	SAFE_DRAW(m_pOperate);
 }
 
 //=============================
@@ -289,71 +318,10 @@ void CActor::ModeUpdate(void)
 	}
 }
 
-#define ROT_CHANGE	(0.03f) // 角度変更
-//=============================
-// オフセット更新処理
-//=============================
-void CActor::OffsetUpdate(void)
-{
-	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
-	D3DXVECTOR3 posOffset = m_ppModel[m_nOffsetIdx]->GetPosition();
-	D3DXVECTOR3 rotOffset = m_ppModel[m_nOffsetIdx]->GetRotation();
-	// fRotX
-	if (pKeyboard->GetPress(DIK_T) == true)
-	{
-		rotOffset.x -= ROT_CHANGE;
-	}
-	else if (pKeyboard->GetPress(DIK_G) == true)
-	{
-		rotOffset.x += ROT_CHANGE;
-	}
-	// fRotY
-	if (pKeyboard->GetPress(DIK_Y) == true)
-	{
-		rotOffset.y -= ROT_CHANGE;
-	}
-	else if (pKeyboard->GetPress(DIK_H) == true)
-	{
-		rotOffset.y += ROT_CHANGE;
-	}
-	// fRotZ
-	if (pKeyboard->GetPress(DIK_U) == true)
-	{
-		rotOffset.z -= ROT_CHANGE;
-	}
-	else if (pKeyboard->GetPress(DIK_J) == true)
-	{
-		rotOffset.x += ROT_CHANGE;
-	}
-
-	rotOffset.x = AngleNormalize(rotOffset.x);
-	rotOffset.y = AngleNormalize(rotOffset.y);
-	rotOffset.z = AngleNormalize(rotOffset.z);
-	m_ppModel[m_nOffsetIdx]->SetRotation(rotOffset);
-	m_ppModel[m_nOffsetIdx]->SetRotOffset(rotOffset);
-
-	CDebugProc* pDebug = CManager::GetDebugProc();
-	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
-	{
-		D3DXVECTOR3 pos = m_ppModel[nCntModel]->GetPosition();
-		D3DXVECTOR3 rot = m_ppModel[nCntModel]->GetRotation();
-		if (nCntModel == m_nOffsetIdx)
-		{
-			pDebug->Print("◆[%2d]PosOffset (%.3f, %.3f, %.3f)\n", nCntModel, pos.x, pos.y, pos.z);
-			pDebug->Print("◆[%2d]RotOffset (%.3f, %.3f, %.3f)\n", nCntModel, rot.x, rot.y, rot.z);
-		}
-		else
-		{
-			pDebug->Print(" [%2d]PosOffset (%.3f, %.3f, %.3f)\n", nCntModel, pos.x, pos.y, pos.z);
-			pDebug->Print(" [%2d]RotOffset (%.3f, %.3f, %.3f)\n", nCntModel, rot.x, rot.y, rot.z);
-		}
-	}
-}
-
 //=============================
 // 選択されているモデルの変更
 //=============================
-void CActor::ChangeOperate(void)
+void CActor::ChangeModel(void)
 {
 	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
 	bool bChange = false;
@@ -377,8 +345,181 @@ void CActor::ChangeOperate(void)
 	}
 	if (bChange == false) return;
 
-	m_pArrow->SetParent(m_ppModel[m_nOffsetIdx]);
+	m_pOperate->SetParent(m_ppModel[m_nOffsetIdx]);
 
+}
+
+//=============================
+// 選択されている操作タイプの変更
+//=============================
+void CActor::ChangeOperate(void)
+{
+	if (m_pOperate == NULL) return;
+	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
+	if (pKeyboard->GetTrigger(DIK_1) == true)
+	{
+		m_operate = OPERATE_POS;
+	}
+	if (pKeyboard->GetTrigger(DIK_2) == true)
+	{
+		m_operate = OPERATE_ROT;
+	}
+	if (pKeyboard->GetTrigger(DIK_3) == true)
+	{
+		m_operate = OPERATE_SCL;
+	}
+
+	m_pOperate->SetModelIdx(m_aOperateIdx[m_operate]);
+
+}
+
+//=============================
+// オフセット更新処理
+//=============================
+void CActor::OffsetUpdate(void)
+{
+	switch (m_operate)
+	{
+	case OPERATE_POS:
+		PosOffsetUpdate();
+		break;
+
+	case OPERATE_ROT:
+		RotOffsetUpdate();
+		break;
+
+	case OPERATE_SCL:
+		SclOffsetUpdate();
+		break;
+	}
+
+	//デバッグ表示設定
+	DrawDebugOffset();
+}
+
+//=============================
+// オフセット更新処理
+//=============================
+void CActor::PosOffsetUpdate(void)
+{
+
+}
+
+//=============================
+// オフセット更新処理
+//=============================
+void CActor::RotOffsetUpdate(void)
+{
+	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
+	D3DXVECTOR3 posOffset = m_ppModel[m_nOffsetIdx]->GetPosition();
+	D3DXVECTOR3 rotOffset = m_ppModel[m_nOffsetIdx]->GetRotation();
+	// fRotX
+	if (pKeyboard->GetPress(DIK_T) == true)
+	{
+		rotOffset.x += ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_G) == true)
+	{
+		rotOffset.x -= ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_B) == true)
+	{
+		rotOffset.x = 0.0f;
+	}
+	
+	// fRotY
+	if (pKeyboard->GetPress(DIK_Y) == true)
+	{
+		rotOffset.y += ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_H) == true)
+	{
+		rotOffset.y -= ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_N) == true)
+	{
+		rotOffset.y = 0.0f;
+	}
+
+	// fRotZ
+	if (pKeyboard->GetPress(DIK_U) == true)
+	{
+		rotOffset.z += ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_J) == true)
+	{
+		rotOffset.z -= ROT_CHANGE;
+	}
+	else if (pKeyboard->GetPress(DIK_M) == true)
+	{
+		rotOffset.z = 0.0f;
+	}
+
+	rotOffset.x = CMath::AngleNormalize(rotOffset.x);
+	rotOffset.y = CMath::AngleNormalize(rotOffset.y);
+	rotOffset.z = CMath::AngleNormalize(rotOffset.z);
+	m_ppModel[m_nOffsetIdx]->SetRotation(rotOffset);
+	m_ppModel[m_nOffsetIdx]->SetRotOffset(rotOffset);
+}
+
+//=============================
+// オフセット更新処理
+//=============================
+void CActor::SclOffsetUpdate(void)
+{
+
+}
+
+//=============================
+// デバッグ設定
+//=============================
+void CActor::DrawDebugOffset(void)
+{
+	CDebugProc* pDebug = CManager::GetDebugProc();
+	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
+	{
+		D3DXVECTOR3 vec3 = INIT_D3DVEC3;
+
+		switch (m_operate)
+		{
+		case OPERATE_POS:
+			vec3 = m_ppModel[nCntModel]->GetPosition();
+			if (nCntModel == m_nOffsetIdx)
+			{
+				pDebug->Print("◆[%2d]PosOffset", nCntModel);
+			}
+			else
+			{
+				pDebug->Print("  [%2d]PosOffset", nCntModel);
+			}
+			break;
+
+		case OPERATE_ROT:
+			vec3 = m_ppModel[nCntModel]->GetRotation();
+			if (nCntModel == m_nOffsetIdx)
+			{
+				pDebug->Print("◆[%2d]RotOffset", nCntModel);
+			}
+			else
+			{
+				pDebug->Print("  [%2d]RotOffset", nCntModel);
+			}
+			break;
+
+		case OPERATE_SCL:
+			vec3 = m_ppModel[nCntModel]->GetScale();
+			if (nCntModel == m_nOffsetIdx)
+			{
+				pDebug->Print("◆[%2d]SclOffset", nCntModel);
+			}
+			else
+			{
+				pDebug->Print("  [%2d]SclOffset", nCntModel);
+			}
+			break;
+		}
+		pDebug->Print(" (%.3f, %.3f, %.3f)\n", vec3.x, vec3.y, vec3.z);
+	}
 }
 
 //=============================
@@ -510,7 +651,7 @@ bool CActor::SetActorOffset(const char* pFilePath)
 	SAFE_DELETE_PLURAL(pParentIdx);
 
 	// 矢印の親を設定
-	m_pArrow->SetParent(m_ppModel[m_nOffsetIdx]);
+	m_pOperate->SetParent(m_ppModel[m_nOffsetIdx]);
 
 	return true;
 }

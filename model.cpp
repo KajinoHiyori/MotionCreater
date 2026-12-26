@@ -34,6 +34,7 @@ CModel::CModel()
 	m_posOffset = INIT_D3DVEC3;		// モデルの位置[オフセット]
 	m_rot = INIT_D3DVEC3;			// モデルの向き
 	m_rotOffset = INIT_D3DVEC3;		// モデルの向き[オフセット]
+	m_scl = INIT_SCALE;		// 拡大率
 	m_pParent = NULL;			// 親モデルへのポインタ
 	m_vtxMin = INIT_D3DVEC3;	// モデルの大きさ(最小)
 	m_vtxMax = INIT_D3DVEC3;	// モデルの大きさ(最大)
@@ -70,6 +71,27 @@ CModel* CModel::Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName)
 }
 
 //=============================
+// オブジェクトX生成処理
+//=============================
+CModel* CModel::Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int nIdx)
+{
+	CModel* pModel = NULL;	// オブジェクトへのポインタを用意
+	if (pModel == NULL)
+	{ // NULLが設定できている場合
+		pModel = new CModel;
+		if (pModel != NULL)
+		{ // インスタンス生成に成功した場合
+			// 初期化処理
+			pModel->Init(pos, rot, nIdx);
+
+			return pModel;
+		}
+	}
+	// インスタンス生成に失敗
+	return NULL;
+}
+
+//=============================
 // 初期化処理
 //=============================
 HRESULT CModel::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName)
@@ -89,6 +111,33 @@ HRESULT CModel::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName)
 	// Xファイルの読み込み
 	CFileX* pFileX = CManager::GetFileX();
 	m_nIdx = pFileX->Register(pFileName);	// モデル情報登録
+	if (m_nIdx == -1) return E_FAIL;
+	m_vtxMin = pFileX->GetVtxMin(m_nIdx);
+	m_vtxMax = pFileX->GetVtxMax(m_nIdx);
+
+	return S_OK;
+}
+
+//=============================
+// 初期化処理
+//=============================
+HRESULT CModel::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int nIdx)
+{
+	// デバイスの取得
+	CRenderer* pRenderer = CManager::GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+
+	// 初期化
+	m_pos = pos;		// モデル位置
+	m_posOffset = pos;	// モデル位置[オフセット]
+	m_rot = rot;		// モデル角度
+	m_rotOffset = rot;	// モデル角度[オフセット]
+	m_vtxMin = VTX_MIN;
+	m_vtxMax = VTX_MAX;
+
+	// Xファイルの読み込み
+	CFileX* pFileX = CManager::GetFileX();
+	m_nIdx = nIdx;	// モデル情報登録
 	if (m_nIdx == -1) return E_FAIL;
 	m_vtxMin = pFileX->GetVtxMin(m_nIdx);
 	m_vtxMax = pFileX->GetVtxMax(m_nIdx);
@@ -122,12 +171,19 @@ void CModel::Draw(void)
 	CRenderer* pRenderer = CManager::GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 
-	D3DXMATRIX mtxRot, mtxTrans;	// 計算用マトリックス
+	D3DXMATRIX mtxScale, mtxRot, mtxTrans;	// 計算用マトリックス
 	D3DMATERIAL9 matDef;	// 現在のマテリアルを保存
 	D3DXMATERIAL* pMat;		// マテリアルデータへのポインタ
 
 	// ワールドマトリックスの初期化(デフォルトの値にする)
 	D3DXMatrixIdentity(&m_mtxWorld);
+
+	// モデルの法線を正規化
+	pDevice->SetRenderState(D3DRS_NORMALIZENORMALS, TRUE);
+
+	// 拡大率を変更
+	D3DXMatrixScaling(&mtxScale, m_scl.x, m_scl.y, m_scl.z);
+	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxScale);
 
 	// 向きを反映
 	D3DXMatrixRotationYawPitchRoll(&mtxRot, m_rot.y, m_rot.x, m_rot.z);
@@ -245,4 +301,16 @@ D3DXMATRIX CModel::GetMtxToPos(void)
 
 	// ワールドマトリックスの設定
 	return m_mtxWorld;
+}
+
+//=============================
+// モデル変更処理
+//=============================
+void CModel::SetModelIdx(int nIdx)
+{
+	m_nIdx = nIdx;	// モデル情報登録
+	if (m_nIdx == -1) return;
+	CFileX* pFileX = CManager::GetFileX();
+	m_vtxMin = pFileX->GetVtxMin(m_nIdx);
+	m_vtxMax = pFileX->GetVtxMax(m_nIdx);
 }
