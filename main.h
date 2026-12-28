@@ -70,7 +70,8 @@
 #define SAFE_RELEASE(pointer)			if (pointer != NULL){pointer->Release(); pointer = NULL;}						// Release
 #define	SAFE_DELETE_SINGULAR(pointer)	if (pointer != NULL){delete pointer; pointer = NULL;}							// delete
 #define	SAFE_DELETE_PLURAL(pointer)		if (pointer != NULL){delete[] pointer; pointer = NULL;}							// delete[]
-#define SAFE_DRAW(pointer)				if (pointer != NULL){pointer->Draw();}	// Draw
+#define SAFE_UPDATE(pointer)			if (pointer != NULL){pointer->Update();}	// Update
+#define SAFE_DRAW(pointer)				if (pointer != NULL){pointer->Draw();}		// Draw
 #define SAFE_DRAW_MTX(pointer, mtx)		if (pointer != NULL){pointer->Draw(mtx);}	// DrawMtx
 
 //=============================

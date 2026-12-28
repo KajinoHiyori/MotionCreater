@@ -390,7 +390,7 @@ void CRenderer::Draw(void)
 		SetClear(true);
 #endif
 		// デバッグ表示
-		pDebugProc->Draw();
+		SAFE_DRAW(pDebugProc);
 
 		// 描画終了
 		m_pD3DDevice->EndScene();

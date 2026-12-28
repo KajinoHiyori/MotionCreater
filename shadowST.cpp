@@ -231,7 +231,7 @@ void CShadowST::DrawStencil(void)
 	pDevice->SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);	// ステンシルテストが不合格
 
 	// ポリゴンの描画
-	m_pShadow->Draw();
+	SAFE_DRAW(m_pShadow);
 
 	// ステンシルテストを無効にする
 	pDevice->SetRenderState(D3DRS_STENCILENABLE, FALSE);

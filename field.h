@@ -41,7 +41,9 @@ public:
 	CField(CObject::PRIORITY priority = CObject::PRIORITY_FIELD);
 	~CField();
 	static CField* Create(void);
+	static CField* Create(const char* pFilePath);
 	HRESULT Init(void);
+	HRESULT Init(const char* pFilePath);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);

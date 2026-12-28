@@ -126,7 +126,7 @@ void CObject::UpdateAll(void)
 		{ // 次のオブジェクトがある限りループ
 			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
 			// 更新処理
-			pObject->Update();
+			SAFE_UPDATE(pObject);
 			pObject = pObjectNext;	// NULL判定を行う
 		}
 
@@ -224,7 +224,7 @@ void CObject::DrawAll(void)
 		{ // 次のオブジェクトがある限りループ
 			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
 			// 終了処理
-			pObject->Draw();
+			SAFE_DRAW(pObject);
 
 			pObject = pObjectNext;	// NULL判定を行う
 		}

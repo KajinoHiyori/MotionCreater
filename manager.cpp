@@ -17,8 +17,7 @@
 #include "texture.h"
 #include "fileX.h"
 #include "shadowST.h"
-#include "actor.h"
-#include "field.h"
+#include "toolmanager.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -32,16 +31,12 @@ CFileX* CManager::m_pFileX = NULL;				// Xファイルへのポインタ
 CDebugProc* CManager::m_pDebugProc = NULL;		// デバッグ表示へのポインタ
 CCamera* CManager::m_pCamera = NULL;			// カメラへのポインタ
 CLight* CManager::m_pLight = NULL;				// ライトへのポインタ
-CActor* CManager::m_pActor = NULL;				// アクタへのポインタ
-CField* CManager::m_pField = NULL;				// フィールドへのポインタ
-bool CManager::m_bPause = false;				// ポーズ状態管理[true : ポーズ中 / false : 通常]
-bool CManager::m_bOnline = true;				// オンライン状態管理
+CToolManager* CManager::m_pToolManager = NULL;	// ツールへのポインタ
 
 //=============================
 // マクロ定義
 //=============================
-#define GAME_TIME		(60)	// ゲームの制限時間
-#define ACTORSET_PATH	("data\\SCRIPTS\\actor_setting.txt")	// アクタ設定情報
+#define TOOL_INFO	("data\\SCRIPTS\\tool_setting.txt")	// ツール情報指定パス
 
 //=============================
 // コンストラクタ
@@ -258,27 +253,27 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 	// デバッグ表示入力初期化処理
 	m_pDebugProc->Init();
 
-	// フィールド生成================================================
-	if (m_pField == NULL)
+	// ツール生成
+	if (m_pToolManager == NULL)
 	{
-		m_pField = CField::Create();
-		if (m_pField == NULL) return E_FAIL;
-	}
-
-	// アクタ生成================================================
-	if (m_pActor == NULL)
-	{
-		m_pActor = CActor::Create(INIT_D3DVEC3, INIT_D3DVEC3);
-		if (m_pActor == NULL) return E_FAIL;
-		if (m_pActor->LoadActorSet(ACTORSET_PATH) == false)
-		{ // アクタの読み込み処理
+		m_pToolManager = new CToolManager;
+		if (m_pToolManager == NULL)
+		{ // ツール生成に失敗
+			nID = MessageBox(hWnd, "ツール情報生成に失敗", WINDOW_NAME, MB_OK);
 			return E_FAIL;
 		}
 	}
 	else
-	{
+	{ // ツール生成のクリアに失敗
+		nID = MessageBox(hWnd, "ツール情報生成に失敗", WINDOW_NAME, MB_OK);
 		return E_FAIL;
 	}
+	if (FAILED(m_pToolManager->Init(TOOL_INFO)))
+	{ // 初期化処理に失敗した場合
+		nID = MessageBox(hWnd, "ファイル読み取りに失敗\nツール情報は以下のファイルに書き出してください\ndata\\\\SCRIPTS\\\\tool_setting.txt", WINDOW_NAME, MB_OK);
+		return E_FAIL;
+	}
+
 	return S_OK;
 }
 
@@ -289,12 +284,6 @@ void CManager::Uninit(void)
 {
 	// オブジェクトの終了処理
 	CObject::ReleaseAll();
-
-	// アクタへのポインタをクリア
-	m_pActor = NULL;
-
-	// フィールドへのポインタをクリア
-	m_pField = NULL;
 
 	// ステンシルポリゴンの破棄
 	CShadowST::UninitPolygon();
@@ -333,29 +322,29 @@ void CManager::Uninit(void)
 void CManager::Update(void)
 {
 	// キーボード入力の更新処理
-	m_pKeyboard->Update();
+	SAFE_UPDATE(m_pKeyboard);
 
 	// マウス入力の更新処理
-	m_pMouse->Update();
+	SAFE_UPDATE(m_pMouse);
 
 	// ジョイパッド入力の更新処理
-	m_pJoypad->Update();
+	SAFE_UPDATE(m_pJoypad);
 
 	// カメラの更新処理
-	m_pCamera->Update();
+	SAFE_UPDATE(m_pCamera);
 
 	// ライトの更新処理
-	m_pLight->Update();
+	SAFE_UPDATE(m_pLight);
 
 	// デバック表示
 	m_pDebugProc->Print("オブジェクト数 : %d\n", CObject::GetNumAll());
 	m_pDebugProc->Print("shadowST数 : %d\n", CShadowST::GetNumAll());
 
 	// レンダラー更新処理
-	m_pRenderer->Update();
+	SAFE_UPDATE(m_pRenderer);
 	
 	// デバッグ表示の更新処理
-	m_pDebugProc->Update();
+	SAFE_UPDATE(m_pDebugProc);
 
 	// 文字列のクリアフラグを立てる
 	m_pDebugProc->Clear();
@@ -367,14 +356,5 @@ void CManager::Update(void)
 void CManager::Draw(void)
 {
 	// レンダラー描画処理
-	m_pRenderer->Draw();
-}
-
-//=============================
-// 再読み込み時に再生成
-//=============================
-void CManager::Reload(void)
-{
-	// ポーズ状態の初期化
-	m_bPause = false;
+	SAFE_DRAW(m_pRenderer);
 }

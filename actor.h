@@ -52,8 +52,10 @@ public:
 	CActor(CObject::PRIORITY priority = CObject::PRIORITY_CHARACTOR);
 	~CActor();
 	static CActor* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot);
+	static CActor* Create(const char* pFileName);
 	HRESULT Init(void) { return S_OK; }
 	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot);
+	HRESULT Init(const char* pFileName);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);

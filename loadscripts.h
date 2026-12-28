@@ -50,9 +50,9 @@ public:
 	D3DXVECTOR3 LoadVector3(char* aStrCopy);
 	float LoadFloat(char* aStrCopy);
 	int LoadInt(char* aStrCopy);
+	void DeleteTab(char* aStr, char* cCopy);
 
 private:
-	void DeleteTab(char* aStr, char* cCopy);
 };
 
 #endif // !_LOAD_SCRIPTS_H_

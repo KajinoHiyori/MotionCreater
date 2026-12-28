@@ -29,8 +29,7 @@ class CFileX;			// Xファイルクラス
 class CDebugProc;		// デバッグ表示クラス
 class CCamera;			// カメラクラス
 class CLight;			// ライトクラス
-class CActor;			// アクタクラス
-class CField;			// フィールドクラス
+class CToolManager;		// ツール情報
 
 //=============================
 // マネージャークラス定義
@@ -53,13 +52,9 @@ public:
 	static CDebugProc* GetDebugProc(void) { return m_pDebugProc; }
 	static CCamera* GetCamera(void) { return m_pCamera; }
 	static CLight* GetLight(void) { return m_pLight; }
-	static CActor* GetActor(void) { return m_pActor; }
-	static CField* GetField(void) { return m_pField; }
-	static bool GetPause(void) { return m_bPause; }
-	static bool GetEnableObline(void) { return m_bOnline; }
+	static CToolManager* GetToolManager(void) { return m_pToolManager; }
 
 private:
-	void Reload(void);
 	static CRenderer* m_pRenderer;		// レンダラーへのポインタ
 	static CInputKeyboard* m_pKeyboard;	// キーボード入力へのポインタ
 	static CInputMouse* m_pMouse;		// マウス入力へのポインタ
@@ -69,10 +64,7 @@ private:
 	static CDebugProc* m_pDebugProc;	// デバッグ表示へのポインタ
 	static CCamera* m_pCamera;			// カメラへのポインタ
 	static CLight* m_pLight;			// ライトへのポインタ
-	static CActor* m_pActor;			// アクタへのポインタ
-	static CField* m_pField;			// フィールドへのポインタ
-	static bool m_bPause;		// ポーズ状態の管理
-	static bool m_bOnline;		// オンライン状態管理
+	static CToolManager* m_pToolManager;	// ツール管理へのポインタ
 };
 
 #endif // !_MANAGER_H_

@@ -102,6 +102,30 @@ CActor* CActor::Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 }
 
 //=============================
+// Actor生成処理
+//=============================
+CActor* CActor::Create(const char* pFileName)
+{
+	CActor* pActor = NULL;	// オブジェクトへのポインタを用意
+	if (pActor == NULL)
+	{ // NULLが設定できている場合
+		pActor = new CActor;
+		if (pActor != NULL)
+		{ // インスタンス生成に成功した場合
+			// 初期化処理
+			pActor->Init(pFileName);
+
+			// 種類設定
+			pActor->SetType(TYPE_ACTOR);
+
+			return pActor;
+		}
+	}
+	// インスタンス生成に失敗
+	return NULL;
+}
+
+//=============================
 // 初期化処理
 //=============================
 HRESULT CActor::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
@@ -131,6 +155,39 @@ HRESULT CActor::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 	m_pShadowST = CShadowST::Create(SHADOW_POS, SHADOW_RADIUS, INIT_SCALE, CShadowST::TYPE_CYLINDER);
 
 	return S_OK;
+}
+
+//=============================
+// 初期化処理
+//=============================
+HRESULT CActor::Init(const char* pFileName)
+{
+	// 初期化
+	m_pos = INIT_D3DVEC3;
+	m_posOld = m_pos;
+	m_fSpeed = SPEED;
+	m_move = INIT_D3DVEC3;
+	m_rot = INIT_D3DVEC3;
+	m_rotDest = m_rot;
+	m_operate = OPERATE_POS;
+
+	CFileX* pFileX = CManager::GetFileX();
+	// モデルの情報を設定
+	for (int nCnt = 0; nCnt < OPERATE_MAX; nCnt++)
+	{
+		m_aOperateIdx[nCnt] = pFileX->Register(m_apModelName[nCnt]);
+	}
+
+	// 操作タイプの生成
+	m_pOperate = CModel::Create(INIT_D3DVEC3, INIT_D3DVEC3, m_aOperateIdx[m_operate]);
+	m_pOperate->SetScale(OPERATE_VEC3);
+
+	// ステンシルシャドウの生成
+	if (m_pShadowST != NULL) return E_FAIL;
+	m_pShadowST = CShadowST::Create(SHADOW_POS, SHADOW_RADIUS, INIT_SCALE, CShadowST::TYPE_CYLINDER);
+
+	// 情報読み込み
+	LoadActorSet(pFileName);
 }
 
 //=============================
@@ -221,9 +278,8 @@ void CActor::Draw(void)
 	// モデルごとに描画
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
 	{
-		if (m_ppModel[nCntModel] == NULL)continue;
-		 // 使用されていた場合、モデルを描画
-		m_ppModel[nCntModel]->Draw();
+		// 使用されていた場合、モデルを描画
+		SAFE_DRAW(m_ppModel[nCntModel]);
 	}
 
 	SAFE_DRAW(m_pOperate);

@@ -1,0 +1,27 @@
+#============================
+# MotionCreater
+# Author : Kajino Hiyori
+#============================
+#----------------------------
+# <<WARNING>>
+# ・形式厳守
+#----------------------------
+TOOLSET
+	FIELDINFO = data/SCRIPTS/field_setting.txt	# フィールド情報を設定
+	ACTORINFO = data/SCRIPTS/actor_setting.txt	# アクタ情報を設定
+END_TOOLSET
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

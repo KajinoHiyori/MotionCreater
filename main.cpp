@@ -153,10 +153,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hInstancePrev, LPSTR lpCmdLine
 				pDebugProc->Print("FPS : %d\n", nCounterFPS);
 
 				// マネージャー更新処理
-				pManager->Update();
+				SAFE_UPDATE(pManager);
 
 				// マネージャー描画処理
-				pManager->Draw();
+				SAFE_DRAW(pManager);
 
 				dwFrameCount++;
 			}
