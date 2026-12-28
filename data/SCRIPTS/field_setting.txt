@@ -26,5 +26,4 @@ FIELDSET
 		WIDTH = 20.0	# テクスチャの読み込み幅[X方向]を指定します
 		DEPTH = 5.0		# テクスチャの読み込み幅[Z方向]を指定します
 	END_WALLSET
-	
 END_FIELDSET
