@@ -439,6 +439,7 @@ CInputMouse::CInputMouse()
 {
 	// マウス情報のクリア
 	memset(&m_mouseState, 0, sizeof(DIMOUSESTATE2));		// プレス情報
+	m_mouseWheel = 0;	// ホイール情報
 	memset(&m_mouseStateTrigger, 0, sizeof(DIMOUSESTATE2));	// トリガー情報
 	memset(&m_mouseStateRelease, 0, sizeof(DIMOUSESTATE2));	// リリース情報
 	memset(&m_mouseStateRepeat, 0, sizeof(DIMOUSESTATE2));	// リピート情報
@@ -513,6 +514,8 @@ void CInputMouse::Update(void)
 	// 入力デバイスからデータを取得
 	if (SUCCEEDED(m_pDevice->GetDeviceState(sizeof(DIMOUSESTATE2), &mouseState)))
 	{
+		m_mouseWheel = mouseState.lZ;			// ホイール情報
+		CManager::GetDebugProc()->Print("m_mouseWheel %d\n", m_mouseWheel);
 		for (int nCntMouse = 0; nCntMouse < BUTTON_MAX; nCntMouse++)
 		{
 			m_mouseStateTrigger.rgbButtons[nCntMouse] = (~m_mouseState.rgbButtons[nCntMouse] & mouseState.rgbButtons[nCntMouse]);										// ジョイパッドのトリガー情報
@@ -583,6 +586,22 @@ bool CInputMouse::GetRelease(BUTTON button)
 bool CInputMouse::GetRepeat(BUTTON button)
 {
 	return (m_mouseStateRepeat.rgbButtons[button] & 0x80) ? true : false;
+}
+
+//===============================
+// ホイール情報
+//===============================
+int CInputMouse::GetWheel(void)
+{
+	if (m_mouseWheel > 0)
+	{
+		return 1;
+	}
+	if (m_mouseWheel < 0)
+	{
+		return -1;
+	}
+	return 0;
 }
 
 //===============================

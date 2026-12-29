@@ -34,9 +34,11 @@ public:
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
+	CActor* GetActor(void) { return m_pActor; }
+	CField* GetField(void) { return m_pField; }
 
 private:
-	static CActor* m_pActor;	// アクタ情報
-	static CField* m_pField;	// フィールド情報
+	CActor* m_pActor;	// アクタ情報
+	CField* m_pField;	// フィールド情報
 };
 #endif

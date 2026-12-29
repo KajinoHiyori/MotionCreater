@@ -2,8 +2,8 @@
 // 
 // レンダラー処理[renderer.cpp]
 // Author : Kajino Hiyori
-// フィードバックエフェクトの処理の一部に
-// chatGPTを用いています
+// フィードバックエフェクトの処理の一部及び
+// MSAA処理においてchatGPTを用いています
 // 
 //==========================================
 #include "renderer.h"
@@ -16,6 +16,8 @@
 //========================================================================
 // マクロ定義
 //========================================================================
+#define ENABLE_MSAATEST			// MSAAのテスト処理管理
+//#undef	ENABLE_MSAATEST		// ENABLE_MSAATESTの無効化
 #define FEEDBACK		(D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f))	// フィードバックエフェクト用ポリゴンの色
 #define CLEAR_COLOR		(D3DCOLOR_RGBA(0, 0, 0, 0))	// 画面クリアの色
 #define RATE			((float)SCREEN_HEIGHT / (float)SCREEN_WIDTH)	// 画面比率
@@ -33,15 +35,25 @@ CRenderer::CRenderer()
 	m_pD3D = NULL;			// Direct3DオブジェクトへのポインタにNULLを設定
 	m_pD3DDevice = NULL;	// Direct3DデバイスへのポインタにNULLを設定
 #ifdef ENABLE_MULTITARGETRENDERING
-	m_apTextureMT[0] = {};	// レンダリングターゲット用テクスチャ
-	m_apRenderMT[0] = {};	// テクスチャレンダリング用インターフェース
+	for (int nCnt = 0; nCnt < NUM_FEEDBACK; nCnt++)
+	{
+		m_apTextureMT[nCnt] = NULL;	// レンダリングターゲット用テクスチャ
+		m_apRenderMT[nCnt] = NULL;	// テクスチャレンダリング用インターフェース
+	}
 	m_pZBuffMT = NULL;		// テクスチャレンダリング用Zバッファ
 	m_pVtxBuffMT = NULL;	// 頂点バッファのクリア
 	m_bClearMT = true;		// 画面クリア管理
 	m_bFeedBack = false;	// フィードバック有無を管理
 	m_bFeedBackDest = false;
+	m_bClearTexture = false;
 #endif
+#ifdef ENABLE_SCREENSHAKE
 	m_state = STATE_NONE;	// 通常状態
+#endif
+#ifdef ENABLE_MSAA
+	m_pMSAARenderMT = NULL;	// MSAA用レンダリングターゲット
+	m_pMSAAZBuffMT = NULL;	// MSAA用Zバッファ
+#endif // ENABLE_MSAA
 }
 
 //========================================================================
@@ -96,7 +108,7 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 		D3DCREATE_HARDWARE_VERTEXPROCESSING,
 		&d3dpp,
 		&m_pD3DDevice)))
-	{
+	{	
 		if (FAILED(m_pD3D->CreateDevice(D3DADAPTER_DEFAULT,
 			D3DDEVTYPE_HAL,
 			hWnd,
@@ -118,6 +130,52 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 		}
 	}
 
+#ifdef ENABLE_MSAATEST
+	// MSAAの対応確認
+	D3DMULTISAMPLE_TYPE msaaType = D3DMULTISAMPLE_4_SAMPLES;	// 4x対応
+	DWORD qualityRT = 0;
+	DWORD qualityDS = 0;
+
+	D3DDEVICE_CREATION_PARAMETERS d3dcp;
+	if (FAILED(m_pD3DDevice->GetCreationParameters(&d3dcp)))
+	{
+		return E_FAIL;
+	}
+	
+	// レンダリングターゲットのMSAA対応確認
+	if (FAILED(m_pD3D->CheckDeviceMultiSampleType(
+		d3dcp.AdapterOrdinal,
+		d3dcp.DeviceType,
+		D3DFMT_A8R8G8B8,
+		bWindow,
+		msaaType,
+		&qualityRT)))
+	{
+		return E_FAIL;
+	}
+
+	// ZバッファのMSAA対応確認
+	if (FAILED(m_pD3D->CheckDeviceMultiSampleType(
+		d3dcp.AdapterOrdinal,
+		d3dcp.DeviceType,
+		D3DFMT_D24S8,
+		bWindow,
+		msaaType,
+		&qualityDS)))
+	{
+		return E_FAIL;
+	}
+
+	// 両方の品質レベルが必要
+	if (qualityRT == 0 || qualityDS == 0)
+	{
+		return E_FAIL;
+	}
+
+	// レンダリングターゲットとZバッファで共通の品質を使用
+	DWORD msaaQuality = 0;
+#endif
+
 #ifdef ENABLE_MULTITARGETRENDERING
 	// テクスチャレンダリング用Zバッファの生成
 	m_pD3DDevice->CreateDepthStencilSurface(SCREEN_WIDTH,
@@ -136,6 +194,41 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 		SAFE_RELEASE(m_pD3DDevice);
 		return E_FAIL;
 	}
+
+#ifdef ENABLE_MSAA
+	// MSAA用レンダリングターゲット生成
+	if (FAILED(m_pD3DDevice->CreateRenderTarget(
+		SCREEN_WIDTH,
+		SCREEN_HEIGHT,
+		D3DFMT_A8R8G8B8,
+		msaaType,
+		msaaQuality,
+		FALSE,
+		&m_pMSAARenderMT,
+		NULL)))
+	{
+		SAFE_RELEASE(m_pD3D);
+		SAFE_RELEASE(m_pD3DDevice);
+		SAFE_RELEASE(m_pZBuffMT);
+		return E_FAIL;
+	}
+
+	// MSAA用Zバッファ生成
+	if (FAILED(m_pD3DDevice->CreateDepthStencilSurface(
+		SCREEN_WIDTH,
+		SCREEN_HEIGHT,
+		D3DFMT_D24S8,
+		msaaType,
+		msaaQuality,
+		TRUE,
+		&m_pMSAAZBuffMT,
+		NULL)))
+	{
+		return E_FAIL;
+	}
+
+#endif // ENABLE_MSAA
+	
 
 	for (int nCntFeedback = 0; nCntFeedback < NUM_FEEDBACK; nCntFeedback++)
 	{
@@ -156,9 +249,9 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 			SAFE_RELEASE(m_pD3D);
 			SAFE_RELEASE(m_pD3DDevice);
 			SAFE_RELEASE(m_pZBuffMT);
-			for (int nCnt = 0; nCnt < nCntFeedback - 1; nCnt++)
+			for (int nCnt = 0; nCnt < nCntFeedback; nCnt++)
 			{
-				SAFE_RELEASE(m_apTextureMT[nCntFeedback]);
+				SAFE_RELEASE(m_apTextureMT[nCnt]);
 			}
 			return E_FAIL;
 		}
@@ -188,11 +281,13 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 	m_viewportMT.MinZ = 0.0f;
 	m_viewportMT.MaxZ = 1.0f;
 
+#ifdef ENABLE_SCREENSHAKE
 	// テクスチャサイズを指定
 	m_fShakeVertically = DEFAULT_RATE;
 	m_fShakehorizontal = DEFAULT_RATE * RATE;
 	m_fShake = 0.0f;
 	m_nShakeCounter = 0;
+#endif
 
 	// フィードバック用ポリゴンの生成
 	// 頂点バッファの生成
@@ -201,7 +296,7 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 	VERTEX_2D* pVtx;
 	// 頂点バッファをロックし、頂点情報へのポインタを取得
 	m_pVtxBuffMT->Lock(0, 0, (void**)&pVtx, 0);
-
+#ifdef ENABLE_SCREENSHAKE
 	pVtx[0].pos.x = SCREEN_CENTER.x - SCREEN_WIDTH * ZOOM_RATE + m_fShakehorizontal;
 	pVtx[0].pos.y = SCREEN_CENTER.y - SCREEN_HEIGHT * ZOOM_RATE + m_fShakeVertically;
 	pVtx[0].pos.z = SCREEN_CENTER.z;
@@ -214,6 +309,20 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 	pVtx[3].pos.x = SCREEN_CENTER.x + SCREEN_WIDTH * ZOOM_RATE + m_fShakehorizontal;
 	pVtx[3].pos.y = SCREEN_CENTER.y + SCREEN_HEIGHT * ZOOM_RATE + m_fShakeVertically;
 	pVtx[3].pos.z = SCREEN_CENTER.z;
+#else
+	pVtx[0].pos.x = SCREEN_CENTER.x - SCREEN_WIDTH;
+	pVtx[0].pos.y = SCREEN_CENTER.y - SCREEN_HEIGHT;
+	pVtx[0].pos.z = SCREEN_CENTER.z;
+	pVtx[1].pos.x = SCREEN_CENTER.x + SCREEN_WIDTH;
+	pVtx[1].pos.y = SCREEN_CENTER.y - SCREEN_HEIGHT;
+	pVtx[1].pos.z = SCREEN_CENTER.z;
+	pVtx[2].pos.x = SCREEN_CENTER.x - SCREEN_WIDTH;
+	pVtx[2].pos.y = SCREEN_CENTER.y + SCREEN_HEIGHT;
+	pVtx[2].pos.z = SCREEN_CENTER.z;
+	pVtx[3].pos.x = SCREEN_CENTER.x + SCREEN_WIDTH;
+	pVtx[3].pos.y = SCREEN_CENTER.y + SCREEN_HEIGHT;
+	pVtx[3].pos.z = SCREEN_CENTER.z;
+#endif
 
 	// rhwの設定
 	pVtx[0].rhw = 1.0f;
@@ -242,6 +351,9 @@ HRESULT CRenderer::Init(const HWND hWnd, const BOOL bWindow)
 	m_pD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);	// アルファブレンドの設定1
 	m_pD3DDevice->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA); // アルファブレンドの設定2
 	m_pD3DDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);	// アルファブレンドの設定3
+#ifdef ENABLE_MSAA
+	m_pD3DDevice->SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, TRUE);	// MSAA有効化
+#endif
 
 	// サンプラーステートの設定
 	m_pD3DDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);	// テクスチャの拡縮補完
@@ -281,6 +393,13 @@ void CRenderer::Uninit(void)
 	// フィードバック用ポリゴンの頂点バッファの破棄
 	SAFE_RELEASE(m_pVtxBuffMT);
 #endif
+
+#ifdef ENABLE_MSAA
+	// MSAA用リソース解放
+	SAFE_RELEASE(m_pMSAARenderMT);
+	SAFE_RELEASE(m_pMSAAZBuffMT);
+#endif
+
 	// Direct3Dデバイスの破棄
 	SAFE_RELEASE(m_pD3DDevice);
 
@@ -295,25 +414,27 @@ void CRenderer::Update(void)
 {
 	// 全てのオブジェクトを更新
 	CObject::UpdateAll();
-
-#ifdef _DEBUG
-#endif // _DEBUG
 	m_bFeedBack = true;
+
+#ifdef ENABLE_SCREENSHAKE
 	switch (m_state)
 	{
 	case STATE_SHAKE:	// 振動
 		UpdateShake();
 		break;
 	}
+#endif
 
 #ifdef ENABLE_MULTITARGETRENDERING
 	// 頂点情報更新
 	SetVtxPos();
 #endif
 
+#ifdef ENABLE_SCREENSHAKE
 	CManager::GetDebugProc()->Print("m_fShake = %f\n", m_fShake);
 	CManager::GetDebugProc()->Print("m_fShakehorizontal = %f\n", m_fShakehorizontal);
 	CManager::GetDebugProc()->Print("m_fShakeVertically = %f\n", m_fShakeVertically);
+#endif
 }
 
 //========================================================================
@@ -321,6 +442,157 @@ void CRenderer::Update(void)
 //========================================================================
 void CRenderer::Draw(void)
 {
+#ifdef ENABLE_MSAA
+	// カメラ
+	CCamera* pCamera = CManager::GetCamera();
+	// デバッグ表示
+	CDebugProc* pDebugProc = CManager::GetDebugProc();
+
+	if (m_bClearTexture)
+	{
+		ClearTextures();
+		m_bClearTexture = false;
+	}
+	else
+	{
+		m_pD3DDevice->Clear(
+			0,
+			NULL,
+			D3DCLEAR_TARGET |
+			D3DCLEAR_ZBUFFER |
+			D3DCLEAR_STENCIL,
+			CLEAR_COLOR,
+			1.0f,
+			0
+		);
+	}
+
+	//==================================================
+	// 現在の状態を保存
+	//==================================================
+
+	LPDIRECT3DSURFACE9 pRenderDef = NULL;
+	LPDIRECT3DSURFACE9 pZBuffDef = NULL;
+
+	D3DVIEWPORT9 viewportDef;
+
+	D3DXMATRIX mtxView;
+	D3DXMATRIX mtxProjectionDef;
+
+	if (FAILED(m_pD3DDevice->GetRenderTarget(0, &pRenderDef)))
+	{
+		return;
+	}
+
+	m_pD3DDevice->GetDepthStencilSurface(&pZBuffDef);
+	m_pD3DDevice->GetViewport(&viewportDef);
+	m_pD3DDevice->GetTransform(D3DTS_VIEW, &mtxView);
+	m_pD3DDevice->GetTransform(D3DTS_PROJECTION, &mtxProjectionDef);
+
+	//==================================================
+	// MSAA用レンダリングターゲットに切り替え
+	//==================================================
+
+	ChangeTarget(
+		pCamera->GetPosV(),
+		pCamera->GetPosR(),
+		pCamera->GetVecU()
+	);
+
+	//==================================================
+	// 第1Scene：3Dオブジェクトの描画
+	//==================================================
+
+	if (SUCCEEDED(m_pD3DDevice->BeginScene()))
+	{
+		// カメラ設定
+		pCamera->SetCamera();
+
+		// 全オブジェクトの描画
+		CObject::DrawAll();
+
+		//==================================================
+		// レンダリングターゲットを元に戻す
+		//==================================================
+
+		m_pD3DDevice->SetRenderTarget(0, pRenderDef);
+		m_pD3DDevice->SetDepthStencilSurface(pZBuffDef);
+		m_pD3DDevice->SetViewport(&viewportDef);
+
+		m_pD3DDevice->SetTransform(
+			D3DTS_VIEW,
+			&mtxView
+		);
+
+		m_pD3DDevice->SetTransform(
+			D3DTS_PROJECTION,
+			&mtxProjectionDef
+		);
+
+		// 第1Scene終了
+		m_pD3DDevice->EndScene();
+
+		//==================================================
+		// MSAA解除（Resolve）
+		//==================================================
+
+		// テクスチャのバインド解除
+		m_pD3DDevice->SetTexture(0, NULL);
+
+		HRESULT hrResolve = m_pD3DDevice->StretchRect(
+			m_pMSAARenderMT,
+			NULL,
+			m_apRenderMT[0],
+			NULL,
+			D3DTEXF_NONE
+		);
+
+		//==================================================
+		// 第2Scene：フィードバック描画
+		//==================================================
+
+		if (SUCCEEDED(hrResolve))
+		{
+			if (SUCCEEDED(m_pD3DDevice->BeginScene()))
+			{
+				// フィードバック用ポリゴン描画
+				DrawCurrentImages();
+
+				// テクスチャ0とテクスチャ1を入れ替える
+				SwapTexture();
+
+				// 画面クリア管理
+				SetClear(true);
+
+				// デバッグ表示
+				SAFE_DRAW(pDebugProc);
+
+				// 第2Scene終了
+				m_pD3DDevice->EndScene();
+			}
+		}
+	}
+
+	//==================================================
+	// COMインターフェース解放
+	//==================================================
+
+	SAFE_RELEASE(pRenderDef);
+	SAFE_RELEASE(pZBuffDef);
+
+	//==================================================
+	// Present
+	//==================================================
+
+	if (FAILED(m_pD3DDevice->Present(
+		NULL,
+		NULL,
+		NULL,
+		NULL)))
+	{
+		DestroyApp();
+	}
+#else
 	// カメラ
 	CCamera* pCamera = CManager::GetCamera();
 
@@ -405,6 +677,7 @@ void CRenderer::Draw(void)
 	{ // バッファ入れ替えに失敗
 		DestroyApp();
 	}
+#endif // ENABLE_MSAA
 }
 
 //========================================================================
@@ -412,9 +685,11 @@ void CRenderer::Draw(void)
 //========================================================================
 void CRenderer::SetShake(float fRange, int nTime)
 {
+#ifdef ENABLE_SCREENSHAKE
 	m_state = STATE_SHAKE;
 	m_nShakeCounter = nTime;
 	m_fShake = fRange;
+#endif
 }
 
 //========================================================================
@@ -422,6 +697,7 @@ void CRenderer::SetShake(float fRange, int nTime)
 //========================================================================
 void CRenderer::UpdateShake(void)
 {
+#ifdef ENABLE_SCREENSHAKE
 	m_fShake += SHAKE_DIR;
 	m_fShake = CMath::AngleNormalize(m_fShake);
 	m_nShakeCounter--;
@@ -432,6 +708,7 @@ void CRenderer::UpdateShake(void)
 	float fRate = (float)m_nShakeCounter * SHAKE_CONTROL;
 	m_fShakeVertically = sinf(m_fShake) * fRate;
 	m_fShakehorizontal = cosf(m_fShake) * fRate * RATE;
+#endif
 }
 
 //========================================================================
@@ -443,6 +720,7 @@ void CRenderer::SetVtxPos(void)
 	// 頂点バッファをロックし、頂点情報へのポインタを取得
 	m_pVtxBuffMT->Lock(0, 0, (void**)&pVtx, 0);
 
+#ifdef ENABLE_SCREENSHAKE
 	pVtx[0].pos.x = SCREEN_CENTER.x - SCREEN_WIDTH * ZOOM_RATE + m_fShakehorizontal;
 	pVtx[0].pos.y = SCREEN_CENTER.y - SCREEN_HEIGHT * ZOOM_RATE + m_fShakeVertically;
 	pVtx[0].pos.z = SCREEN_CENTER.z;
@@ -455,7 +733,20 @@ void CRenderer::SetVtxPos(void)
 	pVtx[3].pos.x = SCREEN_CENTER.x + SCREEN_WIDTH * ZOOM_RATE + m_fShakehorizontal;
 	pVtx[3].pos.y = SCREEN_CENTER.y + SCREEN_HEIGHT * ZOOM_RATE + m_fShakeVertically;
 	pVtx[3].pos.z = SCREEN_CENTER.z;
-	
+#else
+	pVtx[0].pos.x = SCREEN_CENTER.x - SCREEN_WIDTH;
+	pVtx[0].pos.y = SCREEN_CENTER.y - SCREEN_HEIGHT;
+	pVtx[0].pos.z = SCREEN_CENTER.z;
+	pVtx[1].pos.x = SCREEN_CENTER.x + SCREEN_WIDTH;
+	pVtx[1].pos.y = SCREEN_CENTER.y - SCREEN_HEIGHT;
+	pVtx[1].pos.z = SCREEN_CENTER.z;
+	pVtx[2].pos.x = SCREEN_CENTER.x - SCREEN_WIDTH;
+	pVtx[2].pos.y = SCREEN_CENTER.y + SCREEN_HEIGHT;
+	pVtx[2].pos.z = SCREEN_CENTER.z;
+	pVtx[3].pos.x = SCREEN_CENTER.x + SCREEN_WIDTH;
+	pVtx[3].pos.y = SCREEN_CENTER.y + SCREEN_HEIGHT;
+	pVtx[3].pos.z = SCREEN_CENTER.z;
+#endif	
 	// 頂点バッファをアンロック
 	m_pVtxBuffMT->Unlock();
 }
@@ -469,8 +760,16 @@ void CRenderer::ChangeTarget(D3DXVECTOR3 posV, D3DXVECTOR3 posR, D3DXVECTOR3 vec
 	D3DXMATRIX mtxView, mtxProjection;	// カメラ設定
 	float fAspect = 0.0f;	// アスペクト比
 
+#ifdef ENABLE_MSAA
+	// MSAA用レンダリングターゲットを設定
+	m_pD3DDevice->SetRenderTarget(0, m_pMSAARenderMT);
+	// MSAA用Zバッファを設定
+	m_pD3DDevice->SetDepthStencilSurface(m_pMSAAZBuffMT);
+#else
 	m_pD3DDevice->SetRenderTarget(0, m_apRenderMT[0]);		// レンダリングターゲットを生成したテクスチャに設定
 	m_pD3DDevice->SetDepthStencilSurface(m_pZBuffMT);	// Zバッファを生成したZバッファに設定
+#endif // ENABLE_MSAA
+
 	m_pD3DDevice->SetViewport(&m_viewportMT);			// テクスチャレンダリング用のビューポート設定
 
 	// ビューマトリックスの初期化

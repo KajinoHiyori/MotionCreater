@@ -17,13 +17,13 @@ FIELDSET
 # 地面設定----------------------------
 	GROUNDSET
 		TEXTURE = data/TEXTURE/field.jpg	# フィールドの地面のテクスチャを指定します
-		WIDTH = 20.0	# テクスチャの読み込み幅[X方向]を指定します
-		DEPTH = 20.0	# テクスチャの読み込み幅[Z方向]を指定します
+		WIDTH = 10.0	# テクスチャの読み込み幅[X方向]を指定します
+		DEPTH = 10.0	# テクスチャの読み込み幅[Z方向]を指定します
 	END_GROUNDSET
 # 壁設定----------------------------
 	WALLSET
 		TEXTURE = data/TEXTURE/field.jpg		# フィールドの壁のテクスチャを指定します
-		WIDTH = 20.0	# テクスチャの読み込み幅[X方向]を指定します
-		DEPTH = 5.0		# テクスチャの読み込み幅[Z方向]を指定します
+		WIDTH = 10.0	# テクスチャの読み込み幅[X方向]を指定します
+		DEPTH = 2.5		# テクスチャの読み込み幅[Z方向]を指定します
 	END_WALLSET
 END_FIELDSET

@@ -9,6 +9,12 @@
 TOOLSET
 	FIELDINFO = data/SCRIPTS/field_setting.txt	# フィールド情報を設定
 	ACTORINFO = data/SCRIPTS/actor_setting.txt	# アクタ情報を設定
+	#操作値の変更----------------------------
+	DELTASET
+		DELTAPOS = 0.5		# 位置変更の最低値
+		DELTAROT = 0.03		# 角度変更の最低値
+		DELTASCL = 0.01		# 拡大率変更の最低値
+	END_DELTASET
 END_TOOLSET
 
 

@@ -86,11 +86,13 @@ public:
 	bool GetTrigger(BUTTON button);
 	bool GetRelease(BUTTON button);
 	bool GetRepeat(BUTTON button);
+	int GetWheel(void);
 	D3DXVECTOR3 GetClientPos(void);
 
 private:
 	HWND m_hWnd;	// ウィンドウ情報
 	DIMOUSESTATE2 m_mouseState;			// プレス情報
+	LONG m_mouseWheel;			// ホイール情報
 	DIMOUSESTATE2 m_mouseStateTrigger;	// トリガー情報
 	DIMOUSESTATE2 m_mouseStateRelease;	// リリース情報
 	DIMOUSESTATE2 m_mouseStateRepeat;	// リピート情報

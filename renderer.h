@@ -16,6 +16,10 @@
 //=============================
 #define ENABLE_MULTITARGETRENDERING	// マルチターゲットレンダリング処理
 //#undef ENABLE_MULTITARGETRENDERING	// ENABLE_MULTITARGETRENDERINGを無効化
+#define ENABLE_MSAA	// MSAA使用状態[chatGPT使用]
+#undef ENABLE_MSAA	// ENABLE_MSAA不使用
+#define ENABLE_SCREENSHAKE	// スクリーン全体の振動処理
+#undef	ENABLE_SCREENSHAKE	// ENABLE_SCREENSHAKEを無効化
 #define NUM_FEEDBACK	(2)	// フィードバック数
 
 //=============================
@@ -67,11 +71,18 @@ private:
 	bool m_bFeedBack;	// フィードバックの有無を管理
 	bool m_bFeedBackDest;	// フィードバックの有無を管理
 #endif
+#ifdef ENABLE_SCREENSHAKE
 	STATE m_state;		// 演出管理
 	float m_fShakeVertically;	// 上下方向への振動管理
 	float m_fShakehorizontal;	// 左右方向への振動管理
 	float m_fShake;				// 振動情報
 	int m_nShakeCounter;		// 振動時間計測
+#endif // ENABLE_SCREENSHAKE
+#ifdef ENABLE_MSAA
+	LPDIRECT3DSURFACE9 m_pMSAARenderMT;	// MSAA用レンダリングターゲット
+	LPDIRECT3DSURFACE9 m_pMSAAZBuffMT;	// MSAA用Zバッファ
+#endif // ENABLE_MSAA
+
 };
 
 #endif

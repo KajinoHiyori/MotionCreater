@@ -24,12 +24,11 @@
 //=============================
 #define SPEED			(2.0f)	// デフォルトの速度
 #define RADIUS			(15.0f)	// 半径
-#define GUIDE_SCALE	(0.5f)	// 操作ガイド拡大率
+#define GUIDE_SCALE		(0.5f)	// 操作ガイド拡大率
 #define OPERATE_VEC3	(D3DXVECTOR3(GUIDE_SCALE, GUIDE_SCALE, GUIDE_SCALE))	// 操作ガイド拡大率[Vecto3型]
 #define SHADOW_RADIUS	(2.0f)	// 影の拡大率
 #define SHADOW_POS		(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
 // 値の操作値=============================
-#define ROT_CHANGE		(0.03f) // 角度変更
 
 //=============================
 // 静的メンバ変数宣言
@@ -47,22 +46,26 @@ const char* CActor::m_apModelName[OPERATE_MAX]
 CActor::CActor(CObject::PRIORITY priority) : CObject(priority)
 {
 	// 値のクリア
-	m_mode = MODE_OFFSET;		// モード情報
-	m_pos = INIT_D3DVEC3;		// モデルの位置
-	m_posOld = INIT_D3DVEC3;	// モデルの1フレーム前の位置
-	m_move = INIT_D3DVEC3;		// モデルの移動量
-	m_rot = INIT_D3DVEC3;		// モデルの向き
-	m_rotDest = INIT_D3DVEC3;	// モデルの目的の向き
-	m_ppModel = NULL;			// モデルのポインタ
+	m_mode = MODE_OFFSET;				// モード管理
+	m_pos = INIT_D3DVEC3;			// 位置
+	m_posOld = INIT_D3DVEC3;		// 1フレーム前の位置
+	m_move = INIT_D3DVEC3;			// 移動量
+	m_rot = INIT_D3DVEC3;			// 向き
+	m_rotDest = INIT_D3DVEC3;		// 目的の向き
 	m_nNumModel = 0;			// モデル総数
+	m_ppModel = NULL;			// モデルのポインタ
 	m_ppFileName = NULL;		// ファイル名
 	m_pMotion = NULL;			// モーション情報
-	m_pShadowST = NULL;			// 影情報
-	m_fSpeed = 0.0f;			// 速度
-	m_bJump = false;			// ジャンプフラグ
+	m_pShadowST = NULL;		// 影情報
+	m_fSpeed = 0.0f;				// 移動速度
+	m_bJump = false;				// ジャンプ
 	m_pOperate = NULL;			// 操作ガイド
-	m_operate = OPERATE_POS;	// 操作タイプ
-	m_nOffsetIdx = 0;			// 現在操作中のモデルインデックス
+	m_operate = OPERATE_POS;			// 操作タイプ
+	m_fDeltaPos = 0.0f;			// 位置変更値
+	m_fDeltaRot = 0.0f;			// 角度変更値
+	m_fDeltaScl = 0.0f;			// 拡大率変更値
+	//オフセット設定用メンバ変数==========================
+	m_nOffsetIdx = 0;	// 現在操作中のモデルインデックス
 	for (int nCntOperate = 0; nCntOperate < OPERATE_MAX; nCntOperate++)
 	{ // 操作モデルのインデックス格納
 		m_aOperateIdx[nCntOperate] = 0;
@@ -188,6 +191,7 @@ HRESULT CActor::Init(const char* pFileName)
 
 	// 情報読み込み
 	LoadActorSet(pFileName);
+	return S_OK;
 }
 
 //=============================
@@ -284,6 +288,18 @@ void CActor::Draw(void)
 
 	SAFE_DRAW(m_pOperate);
 }
+
+
+//=============================
+// delta値指定
+//=============================
+void CActor::SetDelta(float fPos, float fRot, float fScl)
+{
+	m_fDeltaPos = fPos; 
+	m_fDeltaRot = fRot; 
+	m_fDeltaScl = fScl; 
+}
+
 
 //=============================
 // Actorの情報設定処理
@@ -472,11 +488,11 @@ void CActor::RotOffsetUpdate(void)
 	// fRotX
 	if (pKeyboard->GetPress(DIK_T) == true)
 	{
-		rotOffset.x += ROT_CHANGE;
+		rotOffset.x += m_fDeltaRot;
 	}
 	else if (pKeyboard->GetPress(DIK_G) == true)
 	{
-		rotOffset.x -= ROT_CHANGE;
+		rotOffset.x -= m_fDeltaRot;
 	}
 	else if (pKeyboard->GetPress(DIK_B) == true)
 	{
@@ -486,11 +502,11 @@ void CActor::RotOffsetUpdate(void)
 	// fRotY
 	if (pKeyboard->GetPress(DIK_Y) == true)
 	{
-		rotOffset.y += ROT_CHANGE;
+		rotOffset.y += m_fDeltaRot;
 	}
 	else if (pKeyboard->GetPress(DIK_H) == true)
 	{
-		rotOffset.y -= ROT_CHANGE;
+		rotOffset.y -= m_fDeltaRot;
 	}
 	else if (pKeyboard->GetPress(DIK_N) == true)
 	{
@@ -500,11 +516,11 @@ void CActor::RotOffsetUpdate(void)
 	// fRotZ
 	if (pKeyboard->GetPress(DIK_U) == true)
 	{
-		rotOffset.z += ROT_CHANGE;
+		rotOffset.z += m_fDeltaRot;
 	}
 	else if (pKeyboard->GetPress(DIK_J) == true)
 	{
-		rotOffset.z -= ROT_CHANGE;
+		rotOffset.z -= m_fDeltaRot;
 	}
 	else if (pKeyboard->GetPress(DIK_M) == true)
 	{

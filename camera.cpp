@@ -34,7 +34,7 @@
 #define	RESULT_HEIGHT	(100.0f)	// カメラ高度
 #define CORRECTION_CAMERAROT	(0.035f)	// カメラの回り込み補正
 #define CAMERA_POS		(D3DXVECTOR3(0.0f, GAME_HEIGHT, -DISTANCE))	// カメラの位置
-#define DEFAULT			(D3DXVECTOR3(0.0f, 0.0f, 0.0f))			// デフォルトの座標値
+#define DEFAULT			(D3DXVECTOR3(0.0f, 50.0f, 0.0f))			// デフォルトの座標値
 #define VEC_U			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))			// カメラの向き
 #define DEFAULT_POSR	(D3DXVECTOR3(0.0f, 0.0f, -143.0f))		// デフォルトのPOSR
 
@@ -50,8 +50,13 @@ CCamera::CCamera()
 	m_posVDest = INIT_D3DVEC3;		// 目的の視点
 	m_posRDest = INIT_D3DVEC3;		// 目的の注視点
 	m_rotDest = INIT_D3DVEC3;		// 目的の向き
+	m_fDistance = 0.0f;			// 距離
 	m_nCntCameraRoll = 0;			// カメラの回り込み間隔を設定
 	m_bCameraType = false;			// カメラの操作方法を管理[trueで追従カメラ、falseで操作カメラ]
+#ifdef ENABLE_MOUSECAMERA
+	m_mousePos = INIT_D3DVEC3;		// マウスカーソル位置
+	m_mousePosOld = INIT_D3DVEC3;	// 過去のマウスカーソル位置
+#endif // ENABLE_MOUSECAMERA
 }
 
 //=============================
@@ -67,16 +72,17 @@ CCamera::~CCamera()
 //=============================
 HRESULT CCamera::Init(void)
 {
-	m_posV = CAMERA_POS;
 	m_posR = DEFAULT;
-	m_posVDest = DEFAULT;
-	m_posRDest = DEFAULT;
+	m_posRDest = m_posR;
 	m_vecU = VEC_U;
-	m_rot = DEFAULT;
-	m_rotDest = DEFAULT;
+	m_rot = D3DXVECTOR3(0.0f, D3DX_PI, 0.0f);
+	m_rotDest = INIT_D3DVEC3;
 	m_nCntCameraRoll = CAMERA_ROLL;
-	m_bCameraType = true;
-
+	m_fDistance = DISTANCE;
+	m_posV.x = m_posR.x + m_fDistance * cosf(m_rot.x) * sinf(m_rot.y);
+	m_posV.y = m_posR.y + m_fDistance * sinf(m_rot.x);
+	m_posV.z = m_posR.z + m_fDistance * cosf(m_rot.x) * cosf(m_rot.y);
+	m_posVDest = m_posV;
 	return S_OK;
 }
 
@@ -93,16 +99,13 @@ void CCamera::Uninit(void)
 //=============================
 void CCamera::Update(void)
 {
-	// 入力情報の取得
-	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
-
 	if (m_bCameraType == false)
 	{ // カメラの管理(キーボード)
 		UpdateOperate();
 	}
 
 	// デフォルトのカメラか操作カメラかを指定
-	if (pKeyboard->GetTrigger(DIK_V) == true)
+	if (CManager::GetInputKeyboard()->GetTrigger(DIK_V) == true)
 	{
 		m_bCameraType = m_bCameraType ^ 1;
 	}
@@ -158,11 +161,60 @@ void CCamera::SetCamera(void)
 	pDevice->SetTransform(D3DTS_VIEW, &m_mtxView);
 }
 
+#define DISTANCE_CHANGE	(10.0f)	// 距離変更値
+#define DISTANCE_MIN	(20.0f)	// 距離最短値
+#define MAX_PICH		(HALF_D3DXPI - 0.01f)	// 真上/真下を向いた際の描画管理
+#define ROT_CHANGE		(0.03f)	// 角度変更値
 //=============================
 // 操作カメラの更新処理
 //=============================
 void CCamera::UpdateOperate(void)
 {
+#ifdef ENABLE_MOUSECAMERA
+	CInputMouse* pMouse = CManager::GetInputMouse();
+	CDebugProc* pDebug = CManager::GetDebugProc();
+
+#ifdef ENABLE_MOUSECAMERA
+	m_mousePosOld = m_mousePos;
+	m_mousePos = CManager::GetInputMouse()->GetClientPos();	// 現在位置を指定
+#endif
+
+	// カメラとの距離を変更
+	if (pMouse->GetWheel() == 1)
+	{ // ズームアップ
+		m_fDistance -= DISTANCE_CHANGE;
+		if (m_fDistance <= DISTANCE_MIN)
+		{
+			m_fDistance = DISTANCE_MIN;
+		}
+	}
+	else if (pMouse->GetWheel() == -1)
+	{ // ズームアウト
+		m_fDistance += DISTANCE_CHANGE;
+	}
+
+	if (pMouse->GetPress(CInputMouse::BUTTON_LEFT) == true)
+	{ // 注視点を注視点として回転
+		D3DXVECTOR3 dir = m_mousePos - m_mousePosOld;
+		D3DXVec3Normalize(&dir, &dir);
+		pDebug->Print("dir %f, %f,%f\n", dir.x, dir.y, dir.z);
+		m_rot.x += dir.y * ROT_CHANGE;
+		m_rot.y += dir.x * ROT_CHANGE;
+		if (m_rot.x >= MAX_PICH)
+		{
+			m_rot.x = MAX_PICH;
+		}
+		else if (m_rot.x <= -MAX_PICH)
+		{
+			m_rot.x = -MAX_PICH;
+		}
+		m_rot.y = CMath::AngleNormalize(m_rot.y);
+		m_posV.x = m_posR.x + m_fDistance * cosf(m_rot.x) * sinf(m_rot.y);
+		m_posV.y = m_posR.y + m_fDistance * sinf(m_rot.x);
+		m_posV.z = m_posR.z + m_fDistance * cosf(m_rot.x) * cosf(m_rot.y);
+	}
+
+#else
 	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
 	CInputJoypad* pJoypad = CManager::GetInputJoypad();
 
@@ -314,4 +366,5 @@ void CCamera::UpdateOperate(void)
 	{
 		m_posR.y -= ROTATE * DISTANCE;
 	}
+#endif
 }

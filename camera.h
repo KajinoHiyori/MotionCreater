@@ -12,6 +12,12 @@
 #include "main.h"
 
 //=============================
+// マクロ定義
+//=============================
+#define ENABLE_MOUSECAMERA	// マウスでのカメラ視点管理
+//#undef	ENABLE_MOUSECAMERA	// ENABLE_MOUSECAMERAを無効化
+
+//=============================
 // 前方宣言
 //=============================
 
@@ -44,8 +50,14 @@ private:
 	D3DXVECTOR3 m_posVDest;		// 目的の視点
 	D3DXVECTOR3 m_posRDest;		// 目的の注視点
 	D3DXVECTOR3 m_rotDest;		// 目的の向き
+	float m_fDistance;			// 距離
 	int m_nCntCameraRoll;		// カメラの回り込み間隔を設定
 	bool m_bCameraType;			// カメラの操作方法を管理[trueで追従カメラ、falseで操作カメラ]
+#ifdef ENABLE_MOUSECAMERA
+	D3DXVECTOR3 m_mousePos;		// マウスカーソル位置
+	D3DXVECTOR3 m_mousePosOld;	// 過去のマウスカーソル位置
+#endif // ENABLE_MOUSECAMERA
+
 };
 
 #endif
